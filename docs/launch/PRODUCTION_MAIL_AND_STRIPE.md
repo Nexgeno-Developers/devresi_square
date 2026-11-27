@@ -85,7 +85,7 @@ Enforced in-app via `AccountLimitService` + `EnforcesSaasPlanLimits` (properties
 | `past_due` | **Still allowed** (grace) | Banner: update card via Customer Portal |
 | `suspended` / `cancelled` | Blocked by `AccountStatusGuard` | Billing, logout, profile still reachable |
 
-`invoice.payment_failed` → subscription + account → `past_due` (see `StripeWebhookService`).
+`invoice.payment_failed` → subscription + account → `past_due` (see `StripeWebhookService`), and the owner gets one email and one in-app notice per failed attempt (`PaymentFailedNotice`, logged in `notification_logs`).
 
 ---
 
@@ -94,7 +94,7 @@ Enforced in-app via `AccountLimitService` + `EnforcesSaasPlanLimits` (properties
 ### Landlord subscription (operating Stripe)
 
 1. Stripe Dashboard → Customers → open failed invoice → confirm `invoice.payment_failed` webhook delivered (200).
-2. App: account `status=past_due`; Billing & Plan shows “Payment failed”.
+2. App: account `status=past_due`; Billing & Plan shows “Payment failed”; the owner was emailed (check `notification_logs`, identifier `account.payment_failed`).
 3. Landlord: **Manage billing** (Customer Portal) → update card → pay open invoice.
 4. Confirm `invoice.payment_succeeded` / `customer.subscription.updated` → local status `active`.
 5. If stuck: Super Admin may extend trial / note reason; never manually invent Stripe IDs in DB without Dashboard match.

@@ -222,6 +222,17 @@ class StripeWebhookService
             'stripe_subscription_id' => $stripeSubscriptionId,
             'stripe_invoice_id' => $this->stripeId($invoice),
         ]);
+
+        // The status change above is what matters to Stripe; a notice problem must not make it redeliver.
+        try {
+            app(PaymentFailedNotice::class)->send($subscription, is_object($invoice) ? $invoice : null);
+        } catch (\Throwable $exception) {
+            Log::error('Payment failed notice could not be created', [
+                'account_id' => $subscription->account_id,
+                'stripe_invoice_id' => $this->stripeId($invoice),
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 
     private function syncSubscriptionFromStripe(mixed $stripeSubscription, ?AccountSubscription $subscription = null): ?AccountSubscription
