@@ -1084,10 +1084,13 @@ h2 {
 
     .spec li { padding: 14px 0; }
 
-    /* Keep Pricing and Login reachable once there is no room for the demo button. */
-    .nav-inner { gap: 20px; }
+    .nav-inner { gap: 12px; }
 
-    .btn-ghost, .rail, .steps { display: none; }
+    .nav-actions { gap: 8px; }
+
+    .nav-actions .btn { padding: 0 12px; font-size: 13px; }
+
+    .rail, .steps { display: none; }
 
     .screen-caption {
         display: block;

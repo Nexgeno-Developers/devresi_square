@@ -79,11 +79,6 @@
             <a class="brand" href="{{ route('home') }}">
                 <img src="{{ site_header_logo_url() }}" alt="{{ $siteName }}">
             </a>
-            <nav class="nav-links" aria-label="Primary">
-                <a href="#product">Product</a>
-                <a href="{{ route('pricing') }}">Pricing</a>
-                <a href="{{ route('login') }}">Login</a>
-            </nav>
             <div class="nav-actions">
                 <button type="button" class="btn btn-ghost" data-demo-open>Book a demo</button>
                 <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
