@@ -29,9 +29,13 @@ class FinancePolicy
             && (int) $invoice->tenant_user_id === (int) $user->id;
     }
 
+    /**
+     * Billing, recording payments, voiding and setting where rent is paid are for the workspace team.
+     * Portal users (co-owners, contacts, property managers) may be able to see finance, never change it.
+     */
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $this->viewAny($user) && ! WorkspaceAccess::isPortalUser($user);
     }
 
     public function update(User $user, RentInvoice $invoice): bool

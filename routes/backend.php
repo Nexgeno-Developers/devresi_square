@@ -298,20 +298,21 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
                 ->middleware('throttle:30,1')
                 ->name('address_lookup.resolve');
             Route::get('/create', 'create')->name('create');
-            Route::post('/store', 'store')->name('store');
+            // Adding, archiving, restoring and deleting properties is for the workspace team, never portal users.
+            Route::post('/store', 'store')->middleware('not.portal')->name('store');
             Route::get('/view/{id}', 'view')->name('view');
             Route::get('/edit/{id}', 'edit')->name('edit');
             Route::post('/update/{id}', 'update')->name('update');
-            Route::post('/delete/{id}', 'destroy')->name('delete');
+            Route::post('/delete/{id}', 'destroy')->middleware('not.portal')->name('delete');
             Route::get('/step/{step}', 'getStepView')->name('step');
             Route::get('/quick-create', 'quick')->name('quick');
             Route::get('/quick_step/{step}', 'getQuickStepView')->name('quick_step');
-            Route::post('/quick-store', 'quickStore')->name('quick_store');
+            Route::post('/quick-store', 'quickStore')->middleware('not.portal')->name('quick_store');
             Route::get('/deleted', 'showSoftDeletedProperties')->name('soft_deleted');
-            Route::post('/restore/{id}', 'restore')->name('restore');
-            Route::post('/bulk-restore', 'bulkRestore')->name('bulk-restore');
-            Route::delete('/force-delete/{id}', 'forceDelete')->name('force-delete');
-            Route::delete('/bulk-force-delete', 'bulkForceDelete')->name('bulk-force-delete');
+            Route::post('/restore/{id}', 'restore')->middleware('not.portal')->name('restore');
+            Route::post('/bulk-restore', 'bulkRestore')->middleware('not.portal')->name('bulk-restore');
+            Route::delete('/force-delete/{id}', 'forceDelete')->middleware('not.portal')->name('force-delete');
+            Route::delete('/bulk-force-delete', 'bulkForceDelete')->middleware('not.portal')->name('bulk-force-delete');
             // Route::get('/{property_id}/{tabname}',  'showTabContent')->name('tabcontent');
 
             Route::get('/load-form', 'loadForm')->name('loadForm');
@@ -323,7 +324,7 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
                 ->middleware(['current.account', 'account.status'])
                 ->name('tabs-all');
             Route::post('/bulk-action', [PropertyController::class, 'bulkAction'])
-                ->middleware(['current.account', 'account.status'])
+                ->middleware(['current.account', 'account.status', 'not.portal'])
                 ->name('bulk-action');
         });
 
@@ -424,14 +425,15 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
             Route::get('/', 'index')->name('index');  // List all owner groups
             Route::get('/create', 'create')->name('create');  // Show create form
             Route::get('/create-group', 'createGroup')->name('create_group');  // Show create group form
-            Route::post('/store', 'store')->name('store');  // Store new owner group
-            Route::post('/store-group', 'storeGroup')->name('store_group');  // Store new owner group subgroup
-            Route::post('/update-group/{id}', 'updateGroup')->name('update_group');  // Update subgroup
-            Route::post('/delete-group/{id}', 'deleteGroup')->name('delete_group');  // Delete subgroup
+            // Who owns a property is set by the workspace team, never by portal users (co-owners included).
+            Route::post('/store', 'store')->middleware('not.portal')->name('store');  // Store new owner group
+            Route::post('/store-group', 'storeGroup')->middleware('not.portal')->name('store_group');  // Store new owner group subgroup
+            Route::post('/update-group/{id}', 'updateGroup')->middleware('not.portal')->name('update_group');  // Update subgroup
+            Route::post('/delete-group/{id}', 'deleteGroup')->middleware('not.portal')->name('delete_group');  // Delete subgroup
             Route::get('/{ownerGroup}/show', 'show')->name('show');  // Show individual owner group
             Route::get('/{ownerGroup}/edit', 'edit')->name('edit');  // Show edit form
-            Route::put('/{ownerGroup}/update', 'update')->name('update');  // Update owner group
-            Route::post('/update-main/{id}', 'updateMain')->name('updateMain');  // Update main owner group
+            Route::put('/{ownerGroup}/update', 'update')->middleware('not.portal')->name('update');  // Update owner group
+            Route::post('/update-main/{id}', 'updateMain')->middleware('not.portal')->name('updateMain');  // Update main owner group
         });
 
         // Tenancy (staff management — not the tenant portal)

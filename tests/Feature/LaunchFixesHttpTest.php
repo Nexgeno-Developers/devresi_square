@@ -26,6 +26,14 @@ class LaunchFixesHttpTest extends TestCase
         config(['contractor_marketplace.geocode.enabled' => false]);
     }
 
+    protected function tearDown(): void
+    {
+        // The /migrate page sets a 180-second limit for its run; in the test process that limit would
+        // otherwise end the rest of the suite once it passes three minutes.
+        set_time_limit(0);
+        parent::tearDown();
+    }
+
     public function test_migrate_url_is_super_admin_only_and_does_not_seed(): void
     {
         $this->get('/migrate')->assertRedirect(route('login'));

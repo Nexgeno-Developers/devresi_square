@@ -47,6 +47,14 @@ final class WorkspaceAccess
         return $user->hasAnyRole(['Property Manager', 'Estate Agent', 'Owner', 'Staff']);
     }
 
+    /** A portal member of the current account (co-owner, contact, tenant...), not someone who runs it. */
+    public static function isPortalUser(User $user): bool
+    {
+        $accountId = current_account_id();
+
+        return $accountId && app(\App\Services\Saas\PortalAccessService::class)->isPortalUser($user, (int) $accountId);
+    }
+
     public static function belongsToCurrentAccount(?object $model): bool
     {
         $accountId = current_account_id();

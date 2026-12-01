@@ -122,6 +122,8 @@ class PasswordResetController extends Controller
         // Log::info('User fetched', ['user_id' => $user->id, 'email' => $user->email]);
 
         $user->password = Hash::make($request->password);
+        // A new password ends any "remember me" sign-in made with the old one.
+        $user->setRememberToken(Str::random(60));
         $user->save();
 
         DB::table('password_reset_tokens')->where('email', $record->email)->delete();
@@ -133,15 +135,22 @@ class PasswordResetController extends Controller
 
     private function resetRecordForToken(string $token): ?object
     {
-        $record = DB::table('password_reset_tokens')->get()->first(function ($row) use ($token) {
-            return Hash::check($token, $row->token);
-        });
+        $expiresAfterMinutes = (int) config('auth.passwords.users.expire');
+
+        $cutoff = now()->subMinutes($expiresAfterMinutes);
+
+        // Expired links can never be used: clear them, so only live links are hash-checked.
+        DB::table('password_reset_tokens')->where('created_at', '<', $cutoff)->delete();
+
+        $record = DB::table('password_reset_tokens')
+            ->where('created_at', '>=', $cutoff)
+            ->get()
+            ->first(fn ($row) => Hash::check($token, $row->token));
 
         if (! $record) {
             return null;
         }
 
-        $expiresAfterMinutes = (int) config('auth.passwords.users.expire');
         $createdAt = $record->created_at ? Carbon::parse($record->created_at) : null;
         if (! $createdAt || $createdAt->lt(now()->subMinutes($expiresAfterMinutes))) {
             DB::table('password_reset_tokens')->where('email', $record->email)->delete();

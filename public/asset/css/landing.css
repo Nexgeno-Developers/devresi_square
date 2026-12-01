@@ -1073,3 +1073,27 @@ h2 {
 
     .btn-solid:hover, .btn-line:hover, .btn-ghost:hover { transform: none; }
 }
+
+.coming-soon-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    padding: 10px 16px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.coming-soon-ribbon__tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--orange);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}

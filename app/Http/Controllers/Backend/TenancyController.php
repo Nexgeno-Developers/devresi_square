@@ -623,6 +623,19 @@ class TenancyController
         ensureModelBelongsToCurrentAccount($tenancy);
         Gate::authorize('delete', $tenancy);
         $propertyId = $tenancy->property_id;
+
+        // Deleting is permanent and rent invoices are not tied to the tenancy by the database, so a
+        // let with a rent history would leave its ledger pointing at nothing. Archive it instead.
+        if (RentInvoice::query()->where('tenancy_id', $tenancy->id)->exists()) {
+            $message = 'This tenancy has rent invoices, so it cannot be deleted. Set its status to Archived instead.';
+
+            if (request()->ajax() || request()->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+
+            return back()->with('error', $message);
+        }
+
         app(PortalAccessService::class)->closePortalForEndedTenancy($tenancy);
         forget_property_lookup_cache((int) $tenancy->account_id, (int) $propertyId);
         $tenancy->delete();

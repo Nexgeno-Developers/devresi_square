@@ -123,7 +123,12 @@ class BankDetailController
             return;
         }
 
-        abort_unless(\App\Support\WorkspaceAccess::canManageCurrentWorkspace($actor), 403);
+        // Only the workspace team may change someone else's bank details; portal users only their own.
+        abort_unless(
+            \App\Support\WorkspaceAccess::canManageCurrentWorkspace($actor)
+                && ! \App\Support\WorkspaceAccess::isPortalUser($actor),
+            403
+        );
     }
 
     private function bankDetailForCurrentAccount(int $id): BankDetails

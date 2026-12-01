@@ -278,8 +278,21 @@ class RentFinanceService
             return null;
         }
 
+        // Tenants pay into the workspace's own account. Bank details the account holds for anyone else
+        // (a tenant's refund account, a contractor, a co-owner) are never offered as where rent goes.
+        $teamUserIds = \App\Models\AccountUser::query()
+            ->where('account_id', $accountId)
+            ->where('status', 'active')
+            ->whereIn('member_type', \App\Support\AccountMembership::WORKSPACE_OPERATOR_TYPES)
+            ->pluck('user_id')
+            ->push(\App\Models\Account::query()->whereKey($accountId)->value('owner_user_id'))
+            ->filter()
+            ->unique()
+            ->all();
+
         return \App\Models\BankDetails::query()
             ->forAccount($accountId)
+            ->whereIn('user_id', $teamUserIds)
             ->where('is_active', true)
             ->orderByDesc('is_primary')
             ->orderByDesc('id')

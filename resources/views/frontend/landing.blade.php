@@ -70,6 +70,11 @@
 <body class="landing">
     <a class="skip" href="#content">Skip to content</a>
 
+    <div class="coming-soon-ribbon" role="status">
+        <span class="coming-soon-ribbon__tag">Coming soon</span>
+        <span>{{ $siteName }} is launching shortly. Book a demo to see it first.</span>
+    </div>
+
     <header class="nav">
         <div class="wrap nav-inner">
             <a class="brand" href="{{ route('home') }}">
@@ -86,7 +91,7 @@
                 @else
                     <button type="button" class="btn btn-ghost" data-demo-open>Book a demo</button>
                 @endif
-                <a class="btn btn-solid" href="{{ route('register') }}">Start trial</a>
+                <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
             </div>
         </div>
     </header>
@@ -99,7 +104,7 @@
                 <h1 id="hero-title">One Workspace for Your Entire Portfolio.</h1>
                 <p class="lede">Manage your properties, tenancies, rent and repairs from one clean dashboard. Built for landlords and independent agents who run property as a business.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-solid" href="{{ route('register') }}">Start trial</a>
+                    <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
                     @if($calendlyUrl)
                         <a class="btn btn-line" href="{{ $calendlyUrl }}" target="_blank" rel="noopener">Book a demo</a>
                     @else
@@ -356,7 +361,7 @@
                     <h2 id="close-title">Bring Your Entire Portfolio Together</h2>
                     <p class="lede">Start a trial on the published plans, or book a walkthrough of the workspace.</p>
                     <div class="hero-actions">
-                        <a class="btn btn-solid" href="{{ route('register') }}">Start trial</a>
+                        <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
                         @if($calendlyUrl)
                             <a class="btn btn-line" href="{{ $calendlyUrl }}" target="_blank" rel="noopener">Book a demo</a>
                         @else

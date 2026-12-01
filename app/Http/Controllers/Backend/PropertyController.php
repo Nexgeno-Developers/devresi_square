@@ -1437,6 +1437,9 @@ class PropertyController
 
     public function destroy($id)
     {
+        // Same rule as bulk archive: team members without the permission cannot archive one by one.
+        abort_unless(auth()->user()?->can('delete properties'), 403);
+
         $property = Property::findOrFail($id);
         ensureModelBelongsToCurrentAccount($property);
         if ($property->trashed()) {

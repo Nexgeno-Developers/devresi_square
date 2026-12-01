@@ -185,19 +185,33 @@ class PortalAccessService
             ]);
         }
 
-        AccountUser::updateOrCreate(
-            [
-                'account_id' => $account->id,
-                'user_id' => $user->id,
-            ],
-            [
-                'member_type' => $participantType,
-                'access_level' => $accessLevel,
-                'can_login' => true,
-                'status' => 'active',
-                'created_by' => $createdBy?->id,
-            ]
-        );
+        $existing = AccountUser::query()
+            ->where('account_id', $account->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        // Property access never changes how someone already runs the workspace (owner, admin, staff).
+        // Everyone else is a portal member: an "owner" of one property is an owner contact, never the
+        // workspace owner, or a view-only co-owner could manage the whole account.
+        if ($existing && AccountMembership::isWorkspaceOperator($existing->member_type) && $existing->status === 'active') {
+            $existing->forceFill(['can_login' => true])->save();
+        } else {
+            AccountUser::updateOrCreate(
+                [
+                    'account_id' => $account->id,
+                    'user_id' => $user->id,
+                ],
+                [
+                    'member_type' => $participantType === AccountMembership::OWNER
+                        ? AccountMembership::OWNER_CONTACT
+                        : $participantType,
+                    'access_level' => $accessLevel,
+                    'can_login' => true,
+                    'status' => 'active',
+                    'created_by' => $createdBy?->id,
+                ]
+            );
+        }
 
         return PropertyParticipant::updateOrCreate(
             [
