@@ -32,6 +32,9 @@
         <env name="SMS_ENABLED" value="false"/>
         <!-- Never call the paid Chimnie API from tests, whatever the local .env says. -->
         <env name="CHIMNIE_TEST_MODE" value="true"/>
+        <env name="PRELAUNCH_MODE" value="false"/>
+        <env name="CALENDLY_URL" value=""/>
+        <env name="DEMO_NOTIFY_EMAIL" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

@@ -5,8 +5,10 @@
 @section('brand_copy', 'Landlords see the portfolio. Tenants only see their home.')
 
 @section('content')
-    <h2>Sign in</h2>
-    <p class="auth-muted">Use the email for your Resisquare account.</p>
+    {{-- adminOnly: the pre-launch administrator sign-in at /admin/login. --}}
+    @php($adminOnly = $adminOnly ?? false)
+    <h2>{{ $adminOnly ? 'Administrator sign in' : 'Sign in' }}</h2>
+    <p class="auth-muted">{{ $adminOnly ? 'ResiSquare is not open to the public yet.' : 'Use the email for your Resisquare account.' }}</p>
 
     @if (session('status'))
         <div class="auth-alert auth-alert-success" role="status">{{ session('status') }}</div>
@@ -14,7 +16,7 @@
 
     @include('auth.partials.login-errors')
 
-    <form method="POST" action="{{ route('login.post') }}" class="auth-stack">
+    <form method="POST" action="{{ route($adminOnly ? 'backend.login.post' : 'login.post') }}" class="auth-stack">
         @csrf
         <label class="auth-field">
             <span>Email</span>
@@ -34,6 +36,7 @@
         <button type="submit" class="auth-btn">Login</button>
     </form>
 
+    @if(! $adminOnly)
     <p class="auth-muted">
         <a class="auth-link" href="{{ route('password.request') }}">Forgot password?</a>
     </p>
@@ -43,4 +46,5 @@
         ·
         <a class="auth-link" href="{{ route('register.contractor') }}">Contractor sign up</a>
     </p>
+    @endif
 @endsection

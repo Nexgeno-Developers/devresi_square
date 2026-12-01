@@ -6,7 +6,6 @@
     }
 
     bindNav();
-    bindDemo();
 
 
     function bindNav() {
@@ -204,81 +203,6 @@
 
         window.addEventListener('load', function () {
             ScrollTrigger.refresh();
-        });
-    }
-
-    function bindDemo() {
-        const dialog = document.getElementById('demo-dialog');
-        if (!dialog) {
-            return;
-        }
-        const form = dialog.querySelector('form');
-        const error = form.querySelector('.form-error');
-        const success = form.querySelector('.form-success');
-        const date = form.querySelector('[name="demo_date"]');
-        if (date) {
-            const now = new Date();
-            date.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-        }
-
-        document.querySelectorAll('[data-demo-open]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                if (window.__landingLenis) {
-                    window.__landingLenis.stop();
-                }
-                dialog.showModal();
-            });
-        });
-
-        dialog.querySelector('[data-demo-close]').addEventListener('click', function () {
-            dialog.close();
-        });
-
-        dialog.addEventListener('close', function () {
-            if (window.__landingLenis) {
-                window.__landingLenis.start();
-            }
-        });
-
-        dialog.addEventListener('click', function (event) {
-            const rect = dialog.getBoundingClientRect();
-            const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
-            if (!inside) {
-                dialog.close();
-            }
-        });
-
-        form.addEventListener('submit', async function (event) {
-            event.preventDefault();
-            error.hidden = true;
-            success.hidden = true;
-            const submit = form.querySelector('[type="submit"]');
-            submit.disabled = true;
-            try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: new FormData(form)
-                });
-                const data = await response.json().catch(function () { return {}; });
-                if (!response.ok) {
-                    const messages = data.errors ? Object.values(data.errors).flat() : ['Please check the form and try again.'];
-                    error.textContent = messages.join(' ');
-                    error.hidden = false;
-                    return;
-                }
-                form.reset();
-                success.hidden = false;
-            } catch (requestError) {
-                error.textContent = 'The request did not go through. Please try again.';
-                error.hidden = false;
-            } finally {
-                submit.disabled = false;
-            }
         });
     }
 })();

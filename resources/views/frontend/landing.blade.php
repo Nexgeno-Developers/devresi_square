@@ -1,5 +1,4 @@
 @php
-    $calendlyUrl = config('services.calendly.url');
     $navItems = ['Properties', 'Tenancies', 'Rent', 'Repairs', 'Documents', 'Calendar'];
     $portfolioRows = [
         ['name' => 'Flat 12, 88 Fulham Road', 'city' => 'London', 'status' => 'Occupied', 'rent' => '£2,450 pcm'],
@@ -86,11 +85,7 @@
                 <a href="{{ route('login') }}">Login</a>
             </nav>
             <div class="nav-actions">
-                @if($calendlyUrl)
-                    <a class="btn btn-ghost" href="{{ $calendlyUrl }}" target="_blank" rel="noopener">Book a demo</a>
-                @else
-                    <button type="button" class="btn btn-ghost" data-demo-open>Book a demo</button>
-                @endif
+                <button type="button" class="btn btn-ghost" data-demo-open>Book a demo</button>
                 <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
             </div>
         </div>
@@ -105,11 +100,7 @@
                 <p class="lede">Manage your properties, tenancies, rent and repairs from one clean dashboard. Built for landlords and independent agents who run property as a business.</p>
                 <div class="hero-actions">
                     <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
-                    @if($calendlyUrl)
-                        <a class="btn btn-line" href="{{ $calendlyUrl }}" target="_blank" rel="noopener">Book a demo</a>
-                    @else
-                        <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
-                    @endif
+                    <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                 </div>
                 <p class="fine">Try ResiSquare free for 7 days. <a href="{{ route('pricing') }}">View pricing</a></p>
             </div>
@@ -362,11 +353,7 @@
                     <p class="lede">Start a trial on the published plans, or book a walkthrough of the workspace.</p>
                     <div class="hero-actions">
                         <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
-                        @if($calendlyUrl)
-                            <a class="btn btn-line" href="{{ $calendlyUrl }}" target="_blank" rel="noopener">Book a demo</a>
-                        @else
-                            <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
-                        @endif
+                        <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                     </div>
                 </div>
                 <div class="close-model" aria-hidden="true">
@@ -400,42 +387,12 @@
         </div>
     </footer>
 
-    <dialog class="demo" id="demo-dialog" aria-labelledby="demo-title">
-        <form class="demo-form" method="POST" action="{{ route('form.submit', 'book_demo') }}">
-            @csrf
-            <div class="demo-head">
-                <h2 id="demo-title">Book a demo</h2>
-                <button type="button" class="demo-close" data-demo-close aria-label="Close">Close</button>
-            </div>
-            <p class="demo-note">Tell us when to walk through the workspace. We will confirm by email.</p>
-            <div class="fields">
-                <label>First name<input name="first_name" autocomplete="given-name" required maxlength="255"></label>
-                <label>Last name<input name="last_name" autocomplete="family-name" maxlength="255"></label>
-                <label>Email<input type="email" name="email" autocomplete="email" required maxlength="255"></label>
-                <label>Phone<input type="tel" name="phone" autocomplete="tel" required maxlength="20"></label>
-                <label class="span-2">Type
-                    <select name="user_role" required>
-                        <option value="" selected disabled>Select</option>
-                        <option value="landlord">Landlord</option>
-                        <option value="owner">Owner</option>
-                        <option value="freelancing_agent">Estate agent</option>
-                        <option value="contractor">Contractor</option>
-                    </select>
-                </label>
-                <label>Date<input type="date" name="demo_date" required></label>
-                <label>Time<input type="time" name="demo_time" required></label>
-                <label class="span-2">How did you hear about us?<input name="hear_about" maxlength="255"></label>
-            </div>
-            <label class="check"><input type="checkbox" name="subscribe" value="1"> Send product updates by email.</label>
-            <p class="form-error" role="alert" hidden></p>
-            <p class="form-success" role="status" hidden>Thank you. We will confirm the time shortly.</p>
-            <button class="btn btn-solid btn-block" type="submit">Request demo</button>
-        </form>
-    </dialog>
+    @include('frontend.partials.demo-dialog')
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="{{ asset('asset/js/landing.js') }}?v={{ filemtime(public_path('asset/js/landing.js')) }}" defer></script>
+    <script src="{{ asset('asset/js/book-demo.js') }}?v={{ filemtime(public_path('asset/js/book-demo.js')) }}" defer></script>
 </body>
 </html>

@@ -6,12 +6,13 @@
     'submitText' => 'Submit',
     'successMessage' => 'Thank you! Your form has been submitted.',
 ])
+@php($calendly = \App\Support\Calendly::url())
 <form
     id="{{ $formId }}"
     action="{{ $action }}"
     method="POST"
-    onsubmit="return submitCrmFormAjax(this);"
     class="crm-form needs-validation"
+    data-book-demo
 >
     @csrf
 
@@ -51,26 +52,35 @@
                     <option value="" disabled selected>Select type</option>
                     <option value="landlord">Landlord</option>
                     <option value="owner">Owner</option>
-                    <option value="estate_agent">Estate Agent</option>
+                    <option value="freelancing_agent">Estate Agent</option>
                     <option value="contractor">Contractor</option>
                 </select>
                 <label for="user_role">Type</label>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="form-floating">
-                <input type="date" name="demo_date" class="form-control" id="demo_date" required placeholder="Demo Date">
-                <label for="demo_date">Demo Date</label>
+        @if($calendly)
+            <div class="col-12">
+                <div class="form-floating">
+                    <input type="date" name="demo_date" class="form-control" id="demo_date" placeholder="Preferred date">
+                    <label for="demo_date">Preferred date (optional)</label>
+                </div>
             </div>
-        </div>
+        @else
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="date" name="demo_date" class="form-control" id="demo_date" required placeholder="Demo Date">
+                    <label for="demo_date">Demo Date</label>
+                </div>
+            </div>
 
-        <div class="col-md-6">
-            <div class="form-floating">
-                <input type="time" name="demo_time" class="form-control" id="demo_time" required placeholder="Demo Time">
-                <label for="demo_time">Demo Time</label>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="time" name="demo_time" class="form-control" id="demo_time" required placeholder="Demo Time">
+                    <label for="demo_time">Demo Time</label>
+                </div>
             </div>
-        </div>
+        @endif
 
         <div class="col-12">
             <div class="form-floating">
@@ -87,59 +97,22 @@
         </div>
 
         <div class="col-12">
-            <button type="submit" class="btn btn-primary w-100">{{ $submitText }}</button>
+            <button type="submit" class="btn btn-primary w-100">{{ $calendly ? 'Continue to pick a time' : $submitText }}</button>
         </div>
 
         <div class="col-12">
-            <div class="form-success-message mt-2 text-success d-none">
-                {{ $successMessage ?? 'Thank you! We will contact you soon.' }}
+            <div class="alert alert-danger mb-0" role="alert" data-demo-error hidden></div>
+            <div class="text-success" role="status" data-demo-success hidden>
+                <p class="mb-2" data-demo-message>{{ $calendly ? 'Thank you. Now choose your meeting time.' : $successMessage }}</p>
+                <p class="mb-0" data-demo-schedule hidden>
+                    <button type="button" class="btn btn-outline-primary btn-sm me-2" data-demo-pick>Choose a meeting time</button>
+                    <a href="#" target="_blank" rel="noopener" data-demo-link>Open Calendly in a new tab</a>
+                </p>
             </div>
         </div>
     </div>
 </form>
 
 @once
-    <script>
-        function submitCrmFormAjax(form) {
-            const $form = $(form);
-            const formData = new FormData(form);
-
-            $.ajax({
-                url: $form.attr('action'),
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    const $successMsg = $form.find('.form-success-message');
-                    // Remove the d-none class and fade in the message
-                    $successMsg.removeClass('d-none').fadeIn();
-                    // Show success message for 3 seconds
-                    setTimeout(function () {
-                        // Fade out the message
-                        $successMsg.fadeOut(function () {
-                            // Optionally re-add d-none after fade out
-                            $successMsg.addClass('d-none');
-                        });
-                        // Close the modal if the form is inside one
-                        const $modal = $form.closest('.modal');
-                        if ($modal.length) {
-                            $modal.modal('hide');
-                        }
-                        // Reset the form
-                        $form[0].reset();
-                    }, 3000); // 3 seconds
-                },
-                error: function (xhr) {
-                    const errors = xhr.responseJSON.errors;
-                    if (errors) {
-                        alert('Please fix the errors and try again.');
-                        console.log(errors);
-                    }
-                }
-            });
-
-            return false;
-        }
-    </script>
+    <script src="{{ asset('asset/js/book-demo.js') }}?v={{ filemtime(public_path('asset/js/book-demo.js')) }}" defer></script>
 @endonce

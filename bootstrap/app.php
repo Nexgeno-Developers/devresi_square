@@ -77,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'portal.tenant' => \App\Http\Middleware\EnsureTenantPortal::class,
             'legacy.contractors' => \App\Http\Middleware\LegacyContractorModule::class,
             'messaging.as' => \App\Http\Middleware\EnsureMessagingIdentity::class,
+            'prelaunch' => \App\Http\Middleware\ClosedUntilLaunch::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -25,6 +25,9 @@ class FormSubmission extends Model
         'w_countrycode',
         'w_phone',
         'wati_response',
+        'meeting_booked_at',
+        'calendly_event_uri',
+        'calendly_invitee_uri',
     ];
 
     protected $casts = [
@@ -32,5 +35,6 @@ class FormSubmission extends Model
         'email_sent' => 'boolean',
         'demo_date'  => 'date',
         'demo_time'  => 'datetime:H:i',
+        'meeting_booked_at' => 'datetime',
     ];
 }

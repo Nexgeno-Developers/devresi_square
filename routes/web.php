@@ -36,20 +36,29 @@ Route::post('/stripe/rent/webhook', [\App\Http\Controllers\Webhook\StripeRentWeb
 // Group for web routes
 Route::group(['middleware' => 'web'], function () {
 
-    // Auth routes
-    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/register/contractor', [RegistrationController::class, 'showContractorForm'])->name('register.contractor');
-    Route::post('/register/contractor', [RegistrationController::class, 'submitContractor'])->middleware('throttle:auth-mail')->name('register.contractor.post');
+    // Public sign-in and sign-up. Closed while PRELAUNCH_MODE is on.
+    Route::middleware('prelaunch')->group(function () {
+        // Auth routes
+        Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
 
-    // Public Registration (OTP flow — email or phone)
-    Route::get('/register',              [RegistrationController::class, 'showForm'])->name('register');
-    Route::post('/register',             [RegistrationController::class, 'submit'])->middleware('throttle:auth-mail')->name('register.post');
-    Route::get('/register/verify-otp',   [RegistrationController::class, 'showOtpForm'])->name('register.verify.otp');
-    Route::post('/register/verify-otp',  [RegistrationController::class, 'verifyOtp'])->middleware('throttle:otp')->name('register.verify.otp.post');
-    Route::post('/register/resend-otp',  [RegistrationController::class, 'resendOtp'])->middleware('throttle:auth-mail')->name('register.resend.otp');
+        Route::get('/register/contractor', [RegistrationController::class, 'showContractorForm'])->name('register.contractor');
+        Route::post('/register/contractor', [RegistrationController::class, 'submitContractor'])->middleware('throttle:auth-mail')->name('register.contractor.post');
+
+        // Public Registration (OTP flow — email or phone)
+        Route::get('/register',              [RegistrationController::class, 'showForm'])->name('register');
+        Route::post('/register',             [RegistrationController::class, 'submit'])->middleware('throttle:auth-mail')->name('register.post');
+        Route::get('/register/verify-otp',   [RegistrationController::class, 'showOtpForm'])->name('register.verify.otp');
+        Route::post('/register/verify-otp',  [RegistrationController::class, 'verifyOtp'])->middleware('throttle:otp')->name('register.verify.otp.post');
+        Route::post('/register/resend-otp',  [RegistrationController::class, 'resendOtp'])->middleware('throttle:auth-mail')->name('register.resend.otp');
+    });
+
+    // Shown instead of sign-in and sign-up before launch.
+    Route::get('/coming-soon', fn () => config('prelaunch.enabled')
+        ? view('frontend.coming-soon')
+        : redirect()->route('home'))->name('coming-soon');
 
     // Local-only OTP lookup for signup debugging. 404 outside local+APP_DEBUG.
     Route::get('/_debug/registration-otp', [\App\Http\Controllers\Auth\DebugRegistrationOtpController::class, 'show'])
@@ -78,8 +87,7 @@ Route::group(['middleware' => 'web'], function () {
         $locs = collect([
             route('home'),
             route('pricing'),
-            route('login'),
-            route('register'),
+            ...(config('prelaunch.enabled') ? [] : [route('login'), route('register')]),
         ])->map(fn (string $url) => '<url><loc>'.e($url).'</loc></url>')->implode('');
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'
@@ -94,10 +102,12 @@ Route::group(['middleware' => 'web'], function () {
     });
 
     // Password Reset Routes
-    Route::get('/password/forgot', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('/password/email', [PasswordResetController::class, 'sendResetLinkEmail'])->middleware('throttle:auth-mail')->name('password.email');
-    Route::get('/password/reset/form/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
-    Route::post('/password/reset/', [PasswordResetController::class, 'reset'])->middleware('throttle:login')->name('password.reset');
+    Route::middleware('prelaunch')->group(function () {
+        Route::get('/password/forgot', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+        Route::post('/password/email', [PasswordResetController::class, 'sendResetLinkEmail'])->middleware('throttle:auth-mail')->name('password.email');
+        Route::get('/password/reset/form/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
+        Route::post('/password/reset/', [PasswordResetController::class, 'reset'])->middleware('throttle:login')->name('password.reset');
+    });
     Route::get('/email/confirm/{token}', [EmailChangeController::class, 'confirm'])
         ->middleware('throttle:20,1')
         ->where('token', '[A-Za-z0-9]+')
@@ -167,12 +177,14 @@ Route::group(['middleware' => 'web'], function () {
     });
 
     Route::view('/contractor-terms', 'frontend.contractor.terms')->name('contractor.terms');
-    Route::get('/contractor/claim/{user}', [ContractorClaimController::class, 'show'])
-        ->middleware('throttle:20,1')
-        ->name('contractor.claim');
-    Route::post('/contractor/claim/{user}', [ContractorClaimController::class, 'store'])
-        ->middleware('throttle:20,1')
-        ->name('contractor.claim.store');
+    Route::middleware('prelaunch')->group(function () {
+        Route::get('/contractor/claim/{user}', [ContractorClaimController::class, 'show'])
+            ->middleware('throttle:20,1')
+            ->name('contractor.claim');
+        Route::post('/contractor/claim/{user}', [ContractorClaimController::class, 'store'])
+            ->middleware('throttle:20,1')
+            ->name('contractor.claim.store');
+    });
 
     Route::get('/repair-visits/{offer}/confirm', [RepairVisitController::class, 'show'])
         ->middleware(['signed', 'throttle:30,1'])
@@ -221,3 +233,7 @@ Route::get('/helper', function () {
 
 Route::get('/form/{type}', [FormController::class, 'show'])->name('form.show');
 Route::post('/form/{type}', [FormController::class, 'submit'])->middleware('throttle:public-form')->name('form.submit');
+// Calendly reports a booked time to the visitor's browser, which passes it on with this signed link.
+Route::post('/form/book_demo/{submission}/booked', [FormController::class, 'booked'])
+    ->middleware(['signed:relative', 'throttle:public-form'])
+    ->name('form.demo.booked');
