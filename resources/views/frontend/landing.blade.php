@@ -54,7 +54,7 @@
     @php
         $siteName = trim((string) get_setting('website_name')) ?: 'ResiSquare';
         $siteTitle = trim((string) get_setting('meta_title')) ?: $siteName.' — property operations';
-        $siteDescription = trim((string) get_setting('meta_description')) ?: 'Manage your properties, tenancies, rent and repairs from one clean dashboard. Built for landlords and independent agents.';
+        $siteDescription = trim((string) get_setting('meta_description')) ?: 'Manage properties, tenancies, rent, repairs, compliance and documents from one connected workspace. Built for landlords and independent agents.';
         $companyEmail = trim((string) get_setting('company_email'));
         $companyPhone = trim((string) get_setting('company_phone'));
         $companyAddress = trim((string) get_setting('company_address'));
@@ -78,7 +78,7 @@
             <nav class="nav-links" aria-label="Primary">
                 <a href="#product">Product</a>
                 <a href="{{ route('pricing') }}">Pricing</a>
-                <a href="{{ route('login') }}">Login</a>
+                <a href="{{ route('login') }}">Sign in</a>
             </nav>
             <div class="nav-actions">
                 @if($calendlyUrl)
@@ -97,7 +97,7 @@
             <div class="wrap hero-copy">
                 <p class="eyebrow">Property operations</p>
                 <h1 id="hero-title">One Workspace for Your Entire Portfolio.</h1>
-                <p class="lede">Manage your properties, tenancies, rent and repairs from one clean dashboard. Built for landlords and independent agents who run property as a business.</p>
+                <p class="lede">Manage properties, tenancies, rent, repairs, compliance and documents from one connected workspace. Built for landlords and independent agents who run property as a business.</p>
                 <div class="hero-actions">
                     <a class="btn btn-solid" href="{{ route('register') }}">Start trial</a>
                     @if($calendlyUrl)
@@ -192,7 +192,7 @@
                     <li>
                         <span>01</span>
                         <h3>Records</h3>
-                        <p>Tenancy files, repair notes, and payment history sit in different places. Nothing is current at the same time.</p>
+                        <p>Tenancy files, repair notes and payment history sit in different places, making it difficult to know which record is current.</p>
                     </li>
                     <li>
                         <span>02</span>
@@ -253,7 +253,7 @@
                                                     <span>24 active</span>
                                                 </div>
                                                 <div class="table" role="presentation">
-                                                    <div class="tr th"><span>Property</span><span>City</span><span>Status</span><span>Rent</span></div>
+                                                    <div class="tr th"><span>Property</span><span>Location</span><span>Status</span><span>Rent</span></div>
                                                     @foreach ($portfolioRows as $row)
                                                         <div class="tr"><span>{{ $row['name'] }}</span><span>{{ $row['city'] }}</span><span class="chip">{{ $row['status'] }}</span><span>{{ $row['rent'] }}</span></div>
                                                     @endforeach
@@ -341,7 +341,7 @@
                     </li>
                     <li>
                         <time datetime="18:00">18:00</time>
-                        <h3>Portfolio reconciled</h3>
+                        <h3>Portfolio updated</h3>
                         <p>Occupancy, arrears, and open jobs are in one view before the day ends.</p>
                     </li>
                 </ol>
@@ -354,7 +354,7 @@
                 <div>
                     <p class="eyebrow">Begin</p>
                     <h2 id="close-title">Bring Your Entire Portfolio Together</h2>
-                    <p class="lede">Start a trial on the published plans, or book a walkthrough of the workspace.</p>
+                    <p class="lede">Start your free trial or book a walkthrough of ResiSquare.</p>
                     <div class="hero-actions">
                         <a class="btn btn-solid" href="{{ route('register') }}">Start trial</a>
                         @if($calendlyUrl)
