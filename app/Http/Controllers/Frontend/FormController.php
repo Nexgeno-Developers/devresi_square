@@ -28,12 +28,19 @@ class FormController
     {
         abort_unless(in_array($type, self::SUBMITTABLE_TYPES, true), 404);
 
+        // The Book a demo dialog sends one "Full name"; it is stored as first and last name.
+        if ($request->filled('full_name') && ! $request->filled('first_name')) {
+            $parts = preg_split('/\s+/', trim((string) $request->input('full_name')), 2);
+            $request->merge(['first_name' => $parts[0], 'last_name' => $parts[1] ?? null]);
+        }
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:191',
             'last_name'  => 'nullable|string|max:191',
             'email'      => 'required|email|max:191',
             'phone'      => 'nullable|string|max:20',
             'user_role'  => 'nullable|in:landlord,owner,freelancing_agent,contractor',
+            'property_count' => ['nullable', 'in:'.implode(',', FormSubmission::PROPERTY_COUNTS)],
             'demo_date'  => 'nullable|date',
             'demo_time'  => 'nullable',
             'hear_about' => 'nullable|string|max:255',
@@ -123,6 +130,7 @@ class FormController
             'Email' => $submission->email,
             'Phone' => $submission->phone,
             'Type' => $submission->user_role ? ucwords(str_replace('_', ' ', $submission->user_role)) : null,
+            'Properties' => $submission->property_count,
             'Preferred date' => $submission->demo_date ? rs_date($submission->demo_date) : null,
             'Preferred time' => $submission->demo_time?->format('H:i'),
             'Heard about us' => $submission->hear_about,

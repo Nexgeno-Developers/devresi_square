@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class FormSubmission extends Model
 {
+    /** Choices for "Approximate number of properties" on the Book a demo form. */
+    public const PROPERTY_COUNTS = ['1', '2-5', '6-10', '11-25', '26-50', '51-100', '100+'];
+
     protected $fillable = [
+        'property_count',
         'form_type',
         'first_name',
         'last_name',

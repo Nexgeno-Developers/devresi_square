@@ -115,9 +115,8 @@ class PrelaunchAndDemoBookingTest extends TestCase
     {
         config(['services.calendly.url' => null]);
 
-        $page = $this->get(route('home'))->assertOk()
-            ->assertSee('name="demo_time"', false)
-            ->assertSee('Request demo');
+        $page = $this->get(route('pricing'))->assertOk()
+            ->assertSee('name="demo_time"', false);
         $this->assertStringNotContainsString('calendly.com', (string) $page->headers->get('Content-Security-Policy'));
 
         $this->demo()->assertOk()->assertJsonMissingPath('calendly');
@@ -133,12 +132,14 @@ class PrelaunchAndDemoBookingTest extends TestCase
         $date = now()->addDays(10);
 
         $page = $this->get(route('home'))->assertOk()
-            ->assertSee('Continue to pick a time')
+            ->assertSee('Register your interest')
             ->assertDontSee('name="demo_time"', false);
         $policy = (string) $page->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("frame-src 'self' https://calendly.com", $policy);
         $this->assertStringContainsString('https://assets.calendly.com', $policy);
-        $this->get(route('pricing'))->assertOk()->assertDontSee('name="demo_time"', false);
+        $this->get(route('pricing'))->assertOk()
+            ->assertSee('Continue to pick a time')
+            ->assertDontSee('name="demo_time"', false);
 
         $response = $this->demo(['demo_date' => $date->format('Y-m-d')])
             ->assertOk()
@@ -196,6 +197,29 @@ class PrelaunchAndDemoBookingTest extends TestCase
         foreach (array_slice($options[1], 0, 4) as $role) {
             $this->demo(['user_role' => $role])->assertOk();
         }
+    }
+
+    public function test_the_register_interest_dialog_saves_full_name_and_property_count(): void
+    {
+        $this->get(route('home'))->assertOk()
+            ->assertSee('Be first to hear when plans go live')
+            ->assertSee('name="full_name"', false)
+            ->assertSee('name="property_count"', false)
+            ->assertSee('Register your interest');
+
+        $this->post(route('form.submit', 'book_demo'), [
+            'full_name' => '  Dana  Van Visitor ', 'email' => 'dana@example.com',
+            'user_role' => 'landlord', 'property_count' => '6-10',
+        ], ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'])->assertOk();
+
+        $submission = FormSubmission::query()->latest('id')->firstOrFail();
+        $this->assertSame('Dana', $submission->first_name);
+        $this->assertSame('Van Visitor', $submission->last_name);
+        $this->assertSame('6-10', $submission->property_count);
+
+        $this->demo(['property_count' => '7'])->assertStatus(422)->assertJsonValidationErrors('property_count');
+        $this->post(route('form.submit', 'book_demo'), ['full_name' => ' ', 'email' => 'dana@example.com'], ['Accept' => 'application/json'])
+            ->assertStatus(422)->assertJsonValidationErrors('first_name');
     }
 
     private function demo(array $data = []): \Illuminate\Testing\TestResponse

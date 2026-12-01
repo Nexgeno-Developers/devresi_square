@@ -838,74 +838,176 @@ h2 {
     .demo[open]::backdrop { opacity: 0; }
 }
 
-.demo-form { padding: 28px; }
+.demo { width: min(1020px, calc(100vw - 32px)); }
 
-.demo-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+.demo-form {
+    position: relative;
+    padding: 40px 48px 36px;
 }
 
-.demo-head h2 {
-    font-size: 28px;
+.demo .form-error, .demo .form-success { margin: 14px 0 0; }
+
+.demo-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    margin: 12px 0 44px;
+    padding: 26px 32px;
+    border-radius: 24px;
+    background: #fdeee4;
+    color: #ec5f14;
+}
+
+.demo-banner svg { flex: none; }
+
+.demo-banner-rule {
+    flex: none;
+    width: 1.5px;
+    align-self: stretch;
+    background: #ec5f14;
+}
+
+.demo-banner p {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(16px, 2.2vw, 22px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.demo-title {
+    margin: 4px 0 24px;
+    padding: 0 28px;
+    text-align: center;
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--navy);
     max-width: none;
 }
 
 .demo-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
     border: 0;
+    border-radius: 50%;
     background: transparent;
     color: var(--muted);
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
 }
 
-.demo-note {
-    margin: 8px 0 20px;
-    color: var(--muted);
-    font-size: 14px;
+.demo-close:hover { background: var(--mist); color: var(--ink); }
+
+.demo-card {
+    padding: 28px 32px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
 }
 
 .fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px 12px;
-}
-
-.fields label, .check {
-    display: grid;
-    gap: 6px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
+    gap: 16px 22px;
 }
 
 .span-2 { grid-column: 1 / -1; }
 
-.fields input, .fields select {
+/* Field box with its label sitting inside, like a placeholder; the label floats up once the box has a value. */
+.fl {
+    position: relative;
+    display: block;
+}
+
+.fl input, .fl select {
     width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    height: 50px;
+    padding: 0 22px;
+    border: 1.5px solid #dde1ec;
+    border-radius: 10px;
     background: #fff;
     color: var(--ink);
-    font-weight: 400;
+    font: inherit;
+    font-size: 15px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.fields input:focus, .fields select:focus {
-    outline: 2px solid rgba(255, 92, 29, 0.35);
-    border-color: var(--orange);
+.fl select {
+    appearance: none;
+    padding-right: 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    cursor: pointer;
 }
+
+.fl input:focus, .fl select:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255, 92, 29, 0.15);
+}
+
+.fl > span {
+    position: absolute;
+    top: 50%;
+    left: 22px;
+    max-width: calc(100% - 60px);
+    padding: 0 4px;
+    margin-left: -4px;
+    overflow: hidden;
+    background: #fff;
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: top 0.15s ease, font-size 0.15s ease, color 0.15s ease;
+}
+
+.fl > span b { color: #e11d2a; font-weight: 600; }
+
+.fl input:focus + span,
+.fl input:not(:placeholder-shown) + span,
+.fl select:focus + span,
+.fl:has(option:checked:not([value=""])) > span {
+    top: 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.fl input:focus + span, .fl select:focus + span { color: var(--orange-deep); }
 
 .check {
+    display: grid;
     grid-template-columns: auto 1fr;
+    gap: 8px;
     align-items: center;
-    margin: 14px 0;
-    font-weight: 500;
+    margin: 18px 0;
     color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
 }
+
+.demo-submit {
+    margin-top: 20px;
+    height: 50px;
+    border-radius: 8px;
+    background: #e85a0c;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.demo-submit:hover { background: #cf4f08; }
 
 .form-error, .form-success { margin: 0 0 12px; font-size: 14px; }
 
@@ -1018,6 +1120,14 @@ h2 {
     .day-list li { grid-template-columns: 72px 1fr; padding-left: 22px; }
 
     .fields { grid-template-columns: 1fr; }
+
+    .demo-form { padding: 28px 16px 16px; }
+
+    .demo-card { padding: 18px 16px; }
+
+    .demo-banner { gap: 16px; margin: 20px 0 28px; padding: 16px 18px; border-radius: 18px; }
+
+    .demo-banner svg { width: 34px; height: 34px; }
 
     .foot { height: auto; }
 
