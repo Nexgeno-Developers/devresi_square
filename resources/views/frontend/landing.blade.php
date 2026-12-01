@@ -102,7 +102,6 @@
                     <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
                     <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                 </div>
-                <p class="fine">Try ResiSquare free for 7 days. <a href="{{ route('pricing') }}">View pricing</a></p>
             </div>
 
             <div class="hero-stage" aria-hidden="true">
