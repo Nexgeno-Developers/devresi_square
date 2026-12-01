@@ -373,10 +373,6 @@
                     </p>
                 @endif
             </div>
-            <nav aria-label="Footer">
-                <a href="{{ route('login') }}">Login</a>
-                <a href="{{ route('register') }}">Register</a>
-            </nav>
         </div>
     </footer>
 
