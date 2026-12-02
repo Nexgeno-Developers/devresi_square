@@ -8,7 +8,7 @@
     </div>
     <form class="login-form" onsubmit="return false;">
         <h1>Sign in</h1>
-        <p class="lab-muted" style="margin:0 0 0.5rem;">Use the email for your Resisquare account.</p>
+        <p class="lab-muted" style="margin:0 0 0.5rem;">Use the email linked to your ResiSquare account.</p>
         <label class="login-field">
             <span>Email</span>
             <input type="email" value="you@example.com" readonly>
@@ -17,7 +17,7 @@
             <span>Password</span>
             <input type="password" value="password" readonly>
         </label>
-        <span class="lab-btn lab-btn-primary" style="width:100%;margin-top:0.4rem;">Login</span>
+        <span class="lab-btn lab-btn-primary" style="width:100%;margin-top:0.4rem;">Sign in</span>
         <p class="lab-muted" style="margin:0.3rem 0 0;"><button type="button" data-lab-open="lab-forgot" style="border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;">Forgot password?</button></p>
     </form>
 </div>
