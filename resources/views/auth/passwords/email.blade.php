@@ -1,8 +1,8 @@
 @extends('layouts.auth')
 
-@section('title', 'Reset password · Resisquare')
+@section('title', 'Reset password · ResiSquare')
 @section('brand_headline', 'Reset your password.')
-@section('brand_copy', 'We’ll email a secure link. No new account is created.')
+@section('brand_copy', 'We’ll email you a secure link to reset your password.')
 
 @section('content')
     <h2>Forgot password</h2>

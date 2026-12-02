@@ -32,6 +32,11 @@ class FrontendController
 
     public function pricing()
     {
+        // Pricing is not public before launch: the page collects early-access registrations instead.
+        if (config('prelaunch.enabled')) {
+            return view('frontend.pricing-early-access');
+        }
+
         $plans = Plan::where('is_active', 1)
             ->where('target_account_type', 'landlord')
             ->orderBy('sort_order')

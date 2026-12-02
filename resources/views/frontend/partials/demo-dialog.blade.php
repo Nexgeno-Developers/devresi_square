@@ -30,10 +30,9 @@
                 <label class="fl">
                     <select name="user_role" required>
                         <option value="" selected disabled hidden></option>
-                        <option value="landlord">Landlord</option>
-                        <option value="owner">Owner</option>
-                        <option value="freelancing_agent">Estate agent</option>
-                        <option value="contractor">Contractor</option>
+                        @foreach(\App\Models\FormSubmission::ROLES as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
                     </select>
                     <span>I am a... <b aria-hidden="true">*</b></span>
                 </label>

@@ -1,7 +1,7 @@
 @extends('frontend.layout.home')
 
-@section('title', 'Resisquare')
-@section('meta_description', 'Resisquare helps landlords manage homes, rent, and repairs in one workspace.')
+@section('title', 'ResiSquare')
+@section('meta_description', 'ResiSquare helps landlords manage homes, rent, and repairs in one workspace.')
 
 @php
     $hero_card = [

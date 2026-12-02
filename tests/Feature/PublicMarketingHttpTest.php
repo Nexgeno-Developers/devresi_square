@@ -11,7 +11,7 @@ class PublicMarketingHttpTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             // The home route serves the landing page (frontend.landing).
-            ->assertSee('<meta name="description" content="Manage your properties, tenancies, rent and repairs from one clean dashboard.', false)
+            ->assertSee('<meta name="description" content="Manage properties, tenancies, rent, repairs, compliance and documents from one connected workspace.', false)
             ->assertSee('<h1 id="hero-title">', false)
             ->assertDontSee('<h1 class="modal-title', false);
     }

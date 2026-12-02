@@ -10,7 +10,7 @@ class BrandedAuthHttpTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Sign in · Resisquare', false)
+            ->assertSee('Sign in · ResiSquare', false)
             ->assertSee('auth-brand', false)
             ->assertSee('Homes, rent and repairs', false)
             ->assertSee('Sign up', false)
@@ -21,7 +21,7 @@ class BrandedAuthHttpTest extends TestCase
     {
         $this->get(route('password.request'))
             ->assertOk()
-            ->assertSee('Reset password · Resisquare', false)
+            ->assertSee('Reset password · ResiSquare', false)
             ->assertSee('auth-brand', false)
             ->assertSee('Send reset link', false);
     }

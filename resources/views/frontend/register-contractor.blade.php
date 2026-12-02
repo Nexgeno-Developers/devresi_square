@@ -1,8 +1,8 @@
 @extends('layouts.auth')
 
-@section('title', 'Contractor sign up · Resisquare')
-@section('brand_headline', 'Get repair work from landlords.')
-@section('brand_copy', 'Free to join. Jobs, visits and invoices stay on your account.')
+@section('title', 'Contractor sign up · ResiSquare')
+@section('brand_headline', 'Connect with landlords and manage assigned repair work.')
+@section('brand_copy', 'Free to join. Keep jobs, visits and invoices organised in one place.')
 @section('form_class', 'auth-form-start')
 
 @section('content')

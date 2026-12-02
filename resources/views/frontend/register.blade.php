@@ -49,7 +49,7 @@
 
                         {{-- ══ STEP 1 ══ --}}
                         <div id="step-1"@if($restoreOtpStep) style="display:none;"@endif>
-                            <h2 class="fw-bold mb-1 text-uppercase">Create Account</h2>
+                            <h2 class="fw-bold mb-1">Create your ResiSquare account</h2>
                             <p class="mb-4 text-muted small">Fill in your details to get started</p>
 
                             <div id="reg-errors" class="alert alert-danger text-start d-none"></div>
@@ -141,7 +141,7 @@
                                             </div>
                                             @endif
                                         </div>
-                                        <div class="form-text">We send the code with your configured email (SMTP) settings.</div>
+                                        <div class="form-text">We’ll send a verification code to your email address.</div>
                                     </div>
 
                                 </div>
@@ -215,7 +215,7 @@
 
                         <div class="mt-3" id="login-link" @if($restoreOtpStep) style="display:none;" @endif>
                             <p class="mb-0 small">Already have an account?
-                                <a href="{{ route('login') }}" class="fw-bold">Login</a>
+                                <a href="{{ route('login') }}" class="fw-bold">Sign in</a>
                             </p>
                         </div>
 

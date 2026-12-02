@@ -209,17 +209,122 @@ class PrelaunchAndDemoBookingTest extends TestCase
 
         $this->post(route('form.submit', 'book_demo'), [
             'full_name' => '  Dana  Van Visitor ', 'email' => 'dana@example.com',
-            'user_role' => 'landlord', 'property_count' => '6-10',
+            'user_role' => 'landlord', 'property_count' => '4-10',
         ], ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'])->assertOk();
 
         $submission = FormSubmission::query()->latest('id')->firstOrFail();
         $this->assertSame('Dana', $submission->first_name);
         $this->assertSame('Van Visitor', $submission->last_name);
-        $this->assertSame('6-10', $submission->property_count);
+        $this->assertSame('4-10', $submission->property_count);
 
         $this->demo(['property_count' => '7'])->assertStatus(422)->assertJsonValidationErrors('property_count');
         $this->post(route('form.submit', 'book_demo'), ['full_name' => ' ', 'email' => 'dana@example.com'], ['Accept' => 'application/json'])
             ->assertStatus(422)->assertJsonValidationErrors('first_name');
+    }
+
+    public function test_before_launch_the_pricing_page_shows_no_prices_and_offers_early_access(): void
+    {
+        config(['prelaunch.enabled' => true]);
+
+        $this->get(route('pricing'))
+            ->assertOk()
+            ->assertSee('Pricing launching soon')
+            ->assertSee('Register for early access and be the first to see our introductory plans.')
+            ->assertSee('Simple subscription pricing. Never a percentage of your rent.')
+            ->assertSee('Be first to hear when plans go live')
+            ->assertSee(route('form.submit', 'early_access'), false)
+            ->assertSee('data-demo-open', false)
+            ->assertSee('Rent Tracking')
+            ->assertDontSee('Rent Tracking & Ledgers')
+            ->assertDontSee('Start Free Trial')
+            ->assertDontSee('/month')
+            ->assertDontSee('£');
+    }
+
+    public function test_the_home_page_offers_early_access_in_place_of_a_trial(): void
+    {
+        config(['prelaunch.enabled' => true]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-early-access-open', false)
+            ->assertSee('id="early-access-dialog"', false)
+            ->assertSee('Be the first to try ResiSquare')
+            ->assertSee('name="phone"', false)
+            ->assertSee('name="message"', false)
+            ->assertSee('<span>Location</span>', false)
+            ->assertDontSee('<span>City</span>', false)
+            ->assertDontSee('flat fee')
+            ->assertDontSee('platform fee')
+            ->assertDontSee('Portfolio reconciled')
+            ->assertDontSee('published plans');
+    }
+
+    public function test_early_access_saves_one_lead_per_email_and_updates_it_on_a_second_registration(): void
+    {
+        $email = 'lead-'.uniqid().'@example.com';
+
+        $this->earlyAccess(['email' => $email, 'property_count' => '1-3'])
+            ->assertOk()
+            ->assertJsonPath('message', \App\Http\Controllers\Frontend\FormController::EARLY_ACCESS_THANKS);
+        $this->earlyAccess(['email' => strtoupper($email), 'user_role' => 'letting_agent', 'message' => 'About 40 flats.'])->assertOk();
+
+        $leads = FormSubmission::query()->where('form_type', 'early_access')->where('email', $email)->get();
+        $this->assertCount(1, $leads);
+        $this->assertSame('letting_agent', $leads[0]->user_role);
+        $this->assertSame('About 40 flats.', $leads[0]->message);
+        $this->assertSame('Dana', $leads[0]->first_name);
+        $this->assertSame('Van Visitor', $leads[0]->last_name);
+    }
+
+    public function test_early_access_checks_the_required_fields_and_choices(): void
+    {
+        // Ten posts in a row: more than the public-form rate limit allows one visitor.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+
+        $this->earlyAccess(['full_name' => '', 'email' => 'not-an-email', 'user_role' => ''])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['first_name', 'email', 'user_role']);
+        $this->earlyAccess(['user_role' => 'contractor'])->assertStatus(422)->assertJsonValidationErrors('user_role');
+        $this->earlyAccess(['property_count' => '2-5'])->assertStatus(422)->assertJsonValidationErrors('property_count');
+        $this->earlyAccess(['message' => str_repeat('a', 2001)])->assertStatus(422)->assertJsonValidationErrors('message');
+
+        foreach (array_keys(FormSubmission::ROLES) as $role) {
+            $this->earlyAccess(['user_role' => $role])->assertOk();
+        }
+    }
+
+    public function test_without_javascript_the_pricing_form_returns_to_the_page_with_the_thank_you(): void
+    {
+        config(['prelaunch.enabled' => true]);
+        $email = 'plain-'.uniqid().'@example.com';
+
+        $this->from(route('pricing'))
+            ->post(route('form.submit', 'early_access'), ['full_name' => 'Sam Plain', 'email' => $email, 'user_role' => 'landlord'])
+            ->assertRedirect(route('pricing').'#early-access')
+            ->assertSessionHas('early_access_success');
+
+        $this->get(route('pricing'))->assertSee('your interest has been registered');
+        $this->assertTrue(FormSubmission::query()->where('form_type', 'early_access')->where('email', $email)->exists());
+    }
+
+    public function test_the_team_is_told_about_early_access_registrations_when_an_address_is_set(): void
+    {
+        config(['prelaunch.demo_notify_email' => 'sales@resisquare.test']);
+
+        $this->earlyAccess(['message' => '<script>x</script>'])->assertOk();
+
+        Mail::assertSent(MailManager::class, fn (MailManager $mail) => $mail->hasTo('sales@resisquare.test')
+            && str_starts_with($mail->array['subject'], 'New early access registration')
+            && str_contains($mail->array['content'], 'Short-stay host')
+            && str_contains($mail->array['content'], '&lt;script&gt;'));
+    }
+
+    private function earlyAccess(array $data = []): \Illuminate\Testing\TestResponse
+    {
+        return $this->post(route('form.submit', 'early_access'), $data + [
+            'full_name' => 'Dana Van Visitor', 'email' => 'dana-early@example.com', 'user_role' => 'short_stay_host',
+        ], ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json']);
     }
 
     private function demo(array $data = []): \Illuminate\Testing\TestResponse

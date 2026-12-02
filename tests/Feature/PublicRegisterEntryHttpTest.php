@@ -15,7 +15,7 @@ class PublicRegisterEntryHttpTest extends TestCase
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('Create Account', false)
+            ->assertSee('Create your ResiSquare account', false)
             ->assertSee('name="plan_id" value="'.$planId.'"', false)
             ->assertSee(route('pricing'), false);
     }

@@ -22,16 +22,22 @@ class FormController
     }
 
     /** Public forms that may be submitted. Anything else is a missing page. */
-    private const SUBMITTABLE_TYPES = ['book_demo'];
+    private const SUBMITTABLE_TYPES = ['book_demo', 'early_access'];
+
+    public const EARLY_ACCESS_THANKS = "Thanks - your interest has been registered. We'll let you know when ResiSquare plans go live.";
 
     public function submit(Request $request, $type)
     {
         abort_unless(in_array($type, self::SUBMITTABLE_TYPES, true), 404);
 
-        // The Book a demo dialog sends one "Full name"; it is stored as first and last name.
+        // The dialogs send one "Full name"; it is stored as first and last name.
         if ($request->filled('full_name') && ! $request->filled('first_name')) {
             $parts = preg_split('/\s+/', trim((string) $request->input('full_name')), 2);
             $request->merge(['first_name' => $parts[0], 'last_name' => $parts[1] ?? null]);
+        }
+
+        if ($type === 'early_access') {
+            return $this->earlyAccess($request);
         }
 
         $validated = $request->validate([
@@ -39,7 +45,7 @@ class FormController
             'last_name'  => 'nullable|string|max:191',
             'email'      => 'required|email|max:191',
             'phone'      => 'nullable|string|max:20',
-            'user_role'  => 'nullable|in:landlord,owner,freelancing_agent,contractor',
+            'user_role'  => ['nullable', 'in:'.implode(',', [...array_keys(FormSubmission::ROLES), ...FormSubmission::LEGACY_ROLES])],
             'property_count' => ['nullable', 'in:'.implode(',', FormSubmission::PROPERTY_COUNTS)],
             'demo_date'  => 'nullable|date',
             'demo_time'  => 'nullable',
@@ -74,6 +80,44 @@ class FormController
         }
 
         return back()->with('success', 'Form submitted successfully!');
+    }
+
+    /**
+     * Early access (pricing page and the "Get early access" dialog). One lead per email:
+     * registering again updates the earlier entry instead of adding another.
+     */
+    private function earlyAccess(Request $request)
+    {
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:120',
+            'last_name' => 'nullable|string|max:120',
+            'email' => 'required|email|max:191',
+            'phone' => 'nullable|string|max:20',
+            'user_role' => ['required', 'in:'.implode(',', array_keys(FormSubmission::ROLES))],
+            'property_count' => ['nullable', 'in:'.implode(',', FormSubmission::PROPERTY_COUNTS)],
+            'message' => 'nullable|string|max:2000',
+        ], [
+            'first_name.required' => 'Please enter your full name.',
+            'user_role.required' => 'Please tell us which best describes you.',
+        ]);
+
+        $email = mb_strtolower(trim($validated['email']));
+        $submission = FormSubmission::query()->firstOrNew(['form_type' => 'early_access', 'email' => $email]);
+        $isNew = ! $submission->exists;
+        $submission->fill([
+            ...$validated,
+            'email' => $email,
+            'ip' => $request->ip(),
+            'ref_url' => mb_substr((string) $request->headers->get('referer'), 0, 191) ?: null,
+        ])->save();
+
+        $this->notifyTeam($submission, $isNew ? 'New early access registration' : 'Early access registration updated');
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => self::EARLY_ACCESS_THANKS]);
+        }
+
+        return redirect()->to(url()->previous().'#early-access')->with('early_access_success', self::EARLY_ACCESS_THANKS);
     }
 
     /**
@@ -129,8 +173,11 @@ class FormController
             'Name' => $name,
             'Email' => $submission->email,
             'Phone' => $submission->phone,
-            'Type' => $submission->user_role ? ucwords(str_replace('_', ' ', $submission->user_role)) : null,
+            'Type' => $submission->user_role
+                ? (FormSubmission::ROLES[$submission->user_role] ?? ucwords(str_replace('_', ' ', $submission->user_role)))
+                : null,
             'Properties' => $submission->property_count,
+            'Message' => $submission->message,
             'Preferred date' => $submission->demo_date ? rs_date($submission->demo_date) : null,
             'Preferred time' => $submission->demo_time?->format('H:i'),
             'Heard about us' => $submission->hear_about,

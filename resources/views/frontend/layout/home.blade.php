@@ -3,8 +3,8 @@
 
 <head>
     @php
-        $siteName = trim((string) get_setting('website_name')) ?: 'Resisquare';
-        $siteDescription = trim((string) get_setting('meta_description')) ?: 'Resisquare helps landlords manage homes, rent, and repairs in one workspace.';
+        $siteName = trim((string) get_setting('website_name')) ?: 'ResiSquare';
+        $siteDescription = trim((string) get_setting('meta_description')) ?: 'ResiSquare helps landlords manage homes, rent, and repairs in one workspace.';
     @endphp
     <title>@yield('title', $siteName)</title>
     <meta name="description" content="@yield('meta_description', $siteDescription)">

@@ -1,11 +1,11 @@
 @php
     $navItems = ['Properties', 'Tenancies', 'Rent', 'Repairs', 'Documents', 'Calendar'];
     $portfolioRows = [
-        ['name' => 'Flat 12, 88 Fulham Road', 'city' => 'London', 'status' => 'Occupied', 'rent' => '£2,450 pcm'],
-        ['name' => 'Apartment 1807, Meridian Tower', 'city' => 'Canary Wharf, London', 'status' => 'Occupied', 'rent' => '£3,200 pcm'],
-        ['name' => 'Apartment 1204, Marina Heights', 'city' => 'Dubai Marina', 'status' => 'Occupied', 'rent' => 'AED 12,500 pcm'],
-        ['name' => 'Apartment 8B, 245 West 72nd Street', 'city' => 'New York', 'status' => 'Occupied', 'rent' => '$4,250 pcm'],
-        ['name' => 'Apartment 4, 28 Rue de Charonne', 'city' => 'Paris', 'status' => 'Occupied', 'rent' => '€2,150 pcm'],
+        ['name' => 'Flat 12, 88 Fulham Road', 'location' => 'London', 'status' => 'Occupied', 'rent' => '£2,450 pcm'],
+        ['name' => 'Apartment 1807, Meridian Tower', 'location' => 'Canary Wharf, London', 'status' => 'Occupied', 'rent' => '£3,200 pcm'],
+        ['name' => 'Apartment 1204, Marina Heights', 'location' => 'Dubai Marina', 'status' => 'Occupied', 'rent' => 'AED 12,500 pcm'],
+        ['name' => 'Apartment 8B, 245 West 72nd Street', 'location' => 'New York', 'status' => 'Occupied', 'rent' => '$4,250 pcm'],
+        ['name' => 'Apartment 4, 28 Rue de Charonne', 'location' => 'Paris', 'status' => 'Occupied', 'rent' => '€2,150 pcm'],
     ];
     $chapters = [
         [
@@ -13,7 +13,7 @@
             'index' => '01',
             'title' => 'Portfolio',
             'active' => 'Properties',
-            'body' => 'Every home sits in one register. Occupancy, address, and status are current without a second spreadsheet.',
+            'body' => 'Every property has one connected record. Occupancy, tenancy, rent, repairs and documents stay together.',
         ],
         [
             'id' => 'tenancy',
@@ -27,7 +27,7 @@
             'index' => '03',
             'title' => 'Rent',
             'active' => 'Rent',
-            'body' => 'Invoices and payments live on the tenancy. The platform is a flat fee, not a share of the rent.',
+            'body' => 'Rent charges and payments stay connected to the tenancy. ResiSquare charges for the software, never a share of the rent.',
         ],
         [
             'id' => 'repair',
@@ -53,7 +53,7 @@
     @php
         $siteName = trim((string) get_setting('website_name')) ?: 'ResiSquare';
         $siteTitle = trim((string) get_setting('meta_title')) ?: $siteName.' — property operations';
-        $siteDescription = trim((string) get_setting('meta_description')) ?: 'Manage your properties, tenancies, rent and repairs from one clean dashboard. Built for landlords and independent agents.';
+        $siteDescription = trim((string) get_setting('meta_description')) ?: 'Manage properties, tenancies, rent, repairs, compliance and documents from one connected workspace. Built for landlords and independent agents.';
         $companyEmail = trim((string) get_setting('company_email'));
         $companyPhone = trim((string) get_setting('company_phone'));
         $companyAddress = trim((string) get_setting('company_address'));
@@ -71,7 +71,7 @@
 
     <div class="coming-soon-ribbon" role="status">
         <span class="coming-soon-ribbon__tag">Coming soon</span>
-        <span>{{ $siteName }} is launching shortly. Book a demo to see it first.</span>
+        <span>{{ $siteName }} is launching shortly. Register for early access or book a demo to see it first.</span>
     </div>
 
     <header class="nav">
@@ -79,9 +79,12 @@
             <a class="brand" href="{{ route('home') }}">
                 <img src="{{ site_header_logo_url() }}" alt="{{ $siteName }}">
             </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="{{ route('pricing') }}">Pricing</a>
+            </nav>
             <div class="nav-actions">
                 <button type="button" class="btn btn-ghost" data-demo-open>Book a demo</button>
-                <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
+                <button type="button" class="btn btn-solid" data-early-access-open>Get early access</button>
             </div>
         </div>
     </header>
@@ -92,9 +95,9 @@
             <div class="wrap hero-copy">
                 <p class="eyebrow">Property operations</p>
                 <h1 id="hero-title">One Workspace for Your Entire Portfolio.</h1>
-                <p class="lede">Manage your properties, tenancies, rent and repairs from one clean dashboard. Built for landlords and independent agents who run property as a business.</p>
+                <p class="lede">Manage properties, tenancies, rent, repairs, compliance and documents from one connected workspace.</p>
                 <div class="hero-actions">
-                    <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
+                    <button type="button" class="btn btn-solid" data-early-access-open>Get early access</button>
                     <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                 </div>
             </div>
@@ -149,9 +152,9 @@
                                 <span class="occ-meta"><span>22 occupied</span><span>1 notice</span><span>1 vacant</span></span>
                             </div>
                             <div class="table hero-table">
-                                <div class="tr th"><span>Property</span><span>City</span><span>Status</span><span>Rent</span></div>
+                                <div class="tr th"><span>Property</span><span>Location</span><span>Status</span><span>Rent</span></div>
                                 @foreach ($portfolioRows as $row)
-                                    <div class="tr{{ $loop->first ? ' is-fresh' : '' }}"><span>{{ $row['name'] }}</span><span>{{ $row['city'] }}</span><span class="chip">{{ $row['status'] }}</span><span>{{ $row['rent'] }}</span></div>
+                                    <div class="tr{{ $loop->first ? ' is-fresh' : '' }}"><span>{{ $row['name'] }}</span><span>{{ $row['location'] }}</span><span class="chip">{{ $row['status'] }}</span><span>{{ $row['rent'] }}</span></div>
                                 @endforeach
                             </div>
                         </div>
@@ -182,12 +185,12 @@
                     <li>
                         <span>01</span>
                         <h3>Records</h3>
-                        <p>Tenancy files, repair notes, and payment history sit in different places. Nothing is current at the same time.</p>
+                        <p>Tenancy files, repair notes and payment history sit in different places, making it difficult to know which record is current.</p>
                     </li>
                     <li>
                         <span>02</span>
                         <h3>Margin</h3>
-                        <p>Tools that take a percentage of rent scale against you. ResiSquare is a platform fee, not a cut of income.</p>
+                        <p>Tools that take a percentage of rent scale against you. ResiSquare charges a simple subscription — never a percentage of your rent.</p>
                     </li>
                     <li>
                         <span>03</span>
@@ -243,9 +246,9 @@
                                                     <span>24 active</span>
                                                 </div>
                                                 <div class="table" role="presentation">
-                                                    <div class="tr th"><span>Property</span><span>City</span><span>Status</span><span>Rent</span></div>
+                                                    <div class="tr th"><span>Property</span><span>Location</span><span>Status</span><span>Rent</span></div>
                                                     @foreach ($portfolioRows as $row)
-                                                        <div class="tr"><span>{{ $row['name'] }}</span><span>{{ $row['city'] }}</span><span class="chip">{{ $row['status'] }}</span><span>{{ $row['rent'] }}</span></div>
+                                                        <div class="tr"><span>{{ $row['name'] }}</span><span>{{ $row['location'] }}</span><span class="chip">{{ $row['status'] }}</span><span>{{ $row['rent'] }}</span></div>
                                                     @endforeach
                                                 </div>
                                             @elseif ($chapter['id'] === 'tenancy')
@@ -331,8 +334,8 @@
                     </li>
                     <li>
                         <time datetime="18:00">18:00</time>
-                        <h3>Portfolio reconciled</h3>
-                        <p>Occupancy, arrears, and open jobs are in one view before the day ends.</p>
+                        <h3>Portfolio updated</h3>
+                        <p>Occupancy, outstanding rent and open repairs are visible in one view before the day ends.</p>
                     </li>
                 </ol>
                 </div>
@@ -344,9 +347,9 @@
                 <div>
                     <p class="eyebrow">Begin</p>
                     <h2 id="close-title">Bring Your Entire Portfolio Together</h2>
-                    <p class="lede">Start a trial on the published plans, or book a walkthrough of the workspace.</p>
+                    <p class="lede">Register for early access or book a walkthrough of ResiSquare.</p>
                     <div class="hero-actions">
-                        <span class="btn btn-solid" aria-disabled="true" style="cursor: default;">Coming soon</span>
+                        <button type="button" class="btn btn-solid" data-early-access-open>Get early access</button>
                         <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                     </div>
                 </div>
@@ -373,15 +376,20 @@
                     </p>
                 @endif
             </div>
+            <nav aria-label="Footer">
+                <a href="{{ route('pricing') }}">Pricing</a>
+            </nav>
         </div>
     </footer>
 
     @include('frontend.partials.demo-dialog')
+    @include('frontend.partials.early-access-dialog')
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="{{ asset('asset/js/landing.js') }}?v={{ filemtime(public_path('asset/js/landing.js')) }}" defer></script>
     <script src="{{ asset('asset/js/book-demo.js') }}?v={{ filemtime(public_path('asset/js/book-demo.js')) }}" defer></script>
+    <script src="{{ asset('asset/js/early-access.js') }}?v={{ filemtime(public_path('asset/js/early-access.js')) }}" defer></script>
 </body>
 </html>

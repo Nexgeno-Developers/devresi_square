@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $code }} · Resisquare</title>
+    <title>{{ $code }} · ResiSquare</title>
     <style>
         :root { --ink:#1c181c; --muted:#5b6573; --wash:#f4f6f8; --accent:#ff5c1d; --line:#e6e9ef; }
         body { margin:0; min-height:100vh; box-sizing:border-box; padding:1rem; display:grid; place-items:center; background:var(--wash); color:var(--ink); font-family:"Segoe UI",system-ui,sans-serif; }

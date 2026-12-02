@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Choose a new password · Resisquare')
+@section('title', 'Choose a new password · ResiSquare')
 @section('brand_headline', 'Choose a new password.')
 @section('brand_copy', 'Use at least 8 characters. You’ll sign in with this next time.')
 

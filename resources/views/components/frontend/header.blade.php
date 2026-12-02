@@ -4,9 +4,9 @@
         <div class="frontend_top_header tw-ml-1">
             <div class="rs_logo">
                 <a href="{{ route('home') }}" class="navbar-brand">
-                    <img src="{{ site_header_logo_url() }}" alt="Resisquare logo">
+                    <img src="{{ site_header_logo_url() }}" alt="ResiSquare logo">
                 </a>
-                {{-- <img src="{{ asset('asset/images/resisquare-logo.svg') }}" alt="Resisquare logo"> --}}
+                {{-- <img src="{{ asset('asset/images/resisquare-logo.svg') }}" alt="ResiSquare logo"> --}}
             </div>
             <div class="navbar-nav ms-auto">    
                 <div class="nav-item">

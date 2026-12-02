@@ -41,7 +41,7 @@ class DesignedEmptyStatesHttpTest extends TestCase
         $this->get('/this-route-definitely-does-not-exist-xyz')
             ->assertNotFound()
             ->assertSee('Record Not Found', false)
-            ->assertSee('Resisquare', false);
+            ->assertSee('ResiSquare', false);
     }
 
     /**

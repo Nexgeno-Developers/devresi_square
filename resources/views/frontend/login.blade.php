@@ -1,14 +1,14 @@
 @extends('layouts.auth')
 
-@section('title', 'Sign in · Resisquare')
+@section('title', 'Sign in · ResiSquare')
 @section('brand_headline', 'Homes, rent and repairs in one workspace.')
-@section('brand_copy', 'Landlords see the portfolio. Tenants only see their home.')
+@section('brand_copy', 'Landlords see the portfolio. Tenants and contractors see only what’s relevant to them.')
 
 @section('content')
     {{-- adminOnly: the pre-launch administrator sign-in at /admin/login. --}}
     @php($adminOnly = $adminOnly ?? false)
     <h2>{{ $adminOnly ? 'Administrator sign in' : 'Sign in' }}</h2>
-    <p class="auth-muted">{{ $adminOnly ? 'ResiSquare is not open to the public yet.' : 'Use the email for your Resisquare account.' }}</p>
+    <p class="auth-muted">{{ $adminOnly ? 'ResiSquare is not open to the public yet.' : 'Use the email linked to your ResiSquare account.' }}</p>
 
     @if (session('status'))
         <div class="auth-alert auth-alert-success" role="status">{{ session('status') }}</div>
@@ -33,7 +33,7 @@
             <input type="checkbox" name="remember" value="1">
             <span>Remember me</span>
         </label>
-        <button type="submit" class="auth-btn">Login</button>
+        <button type="submit" class="auth-btn">Sign in</button>
     </form>
 
     @if(! $adminOnly)
