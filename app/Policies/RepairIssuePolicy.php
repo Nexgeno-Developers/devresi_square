@@ -2,7 +2,9 @@
 
 namespace App\Policies;
 
+use App\Models\Property;
 use App\Models\RepairIssue;
+use App\Services\Saas\PortalAccessService;
 use App\Models\User;
 use App\Support\AccountMembership;
 use App\Support\WorkspaceAccess;
@@ -33,10 +35,25 @@ class RepairIssuePolicy
         return $this->viewAny($user);
     }
 
+    /**
+     * Changing a repair also covers sending it to contractors, awarding quotes, approving extra work,
+     * signing jobs off and paying contractor invoices. Portal users (co-owners, contacts, property
+     * managers) count as workspace managers on a landlord account, so they also need edit access
+     * to the repair's property: a view-only invite must never commit the landlord to contractor work.
+     */
     public function update(User $user, RepairIssue $repairIssue): bool
     {
-        return WorkspaceAccess::canManageCurrentWorkspace($user)
-            && WorkspaceAccess::belongsToCurrentAccount($repairIssue);
+        if (! WorkspaceAccess::canManageCurrentWorkspace($user) || ! WorkspaceAccess::belongsToCurrentAccount($repairIssue)) {
+            return false;
+        }
+
+        if ($user->isSuperAdmin() || ! WorkspaceAccess::isPortalUser($user)) {
+            return true;
+        }
+
+        $property = Property::query()->find($repairIssue->property_id);
+
+        return $property !== null && app(PortalAccessService::class)->canAccessProperty($user, $property, 'edit');
     }
 
     public function delete(User $user, RepairIssue $repairIssue): bool

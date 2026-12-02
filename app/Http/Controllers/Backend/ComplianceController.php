@@ -213,12 +213,15 @@ class ComplianceController
             'served_notes' => 'nullable|string|max:1000',
             'certificate' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
+        // Check the property and any listed uploads before storing a new certificate, so a refused
+        // request never leaves a stored file behind.
+        $this->findAccessibleProperty((int) $validated['property_id']);
+        $this->ensureUploadsAreAccessible($validated['photos'] ?? null);
+        $this->ensureResponsibleUserInAccount($validated['responsible_user_id'] ?? null);
         $uploadedId = $this->certificateUploadId($request);
         if ($uploadedId !== null) {
             $validated['photos'] = $uploadedId;
         }
-        $this->findAccessibleProperty((int) $validated['property_id']);
-        $this->ensureUploadsAreAccessible($validated['photos'] ?? null);
 
         $photos = ! empty($validated['photos']) ? explode(',', $validated['photos']) : [];
         $photosString = implode(',', $photos);
@@ -237,20 +240,8 @@ class ComplianceController
             'served_notes' => $validated['served_notes'] ?? null,
         ]);
 
-        $dynamicFields = $request->except([
-            '_token',
-            'compliance_type_id',
-            'property_id',
-            'issued_date',
-            'expiry_date',
-            'photos',
-            'responsible_user_id',
-            'remediation_due_at',
-            'completed_at',
-            'served_to_tenant_at',
-            'served_notes',
-            'certificate',
-        ]);
+        // Only the extra fields the compliance forms actually have (EPC rating). Anything else posted is ignored.
+        $dynamicFields = $request->only(self::DETAIL_FIELDS);
 
         foreach ($dynamicFields as $key => $value) {
             if ($value instanceof \Illuminate\Http\UploadedFile) {
@@ -288,16 +279,17 @@ class ComplianceController
             'certificate' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:10240',
         ]);
 
+        $complianceRecordId = $validated['record_id'];
+        $this->findAccessibleProperty((int) $validated['property_id']);
+        $this->ensureUploadsAreAccessible($validated['photos'] ?? null);
+        $this->ensureResponsibleUserInAccount($validated['responsible_user_id'] ?? null);
+        $complianceRecord = $this->complianceRecordsForCurrentAccount()
+            ->findOrFail($complianceRecordId);
+
         $uploadedId = $this->certificateUploadId($request);
         if ($uploadedId !== null) {
             $validated['photos'] = $uploadedId;
         }
-
-        $complianceRecordId = $validated['record_id'];
-        $this->findAccessibleProperty((int) $validated['property_id']);
-        $this->ensureUploadsAreAccessible($validated['photos'] ?? null);
-        $complianceRecord = $this->complianceRecordsForCurrentAccount()
-            ->findOrFail($complianceRecordId);
 
         $photos = ! empty($validated['photos']) ? implode(',', explode(',', $validated['photos'])) : $complianceRecord->photos;
 
@@ -322,21 +314,8 @@ class ComplianceController
                 : $complianceRecord->served_notes,
         ]);
 
-        $dynamicFields = $request->except([
-            '_token',
-            'record_id',
-            'compliance_type_id',
-            'property_id',
-            'issued_date',
-            'expiry_date',
-            'photos',
-            'responsible_user_id',
-            'remediation_due_at',
-            'completed_at',
-            'served_to_tenant_at',
-            'served_notes',
-            'certificate',
-        ]);
+        // Only the extra fields the compliance forms actually have (EPC rating). Anything else posted is ignored.
+        $dynamicFields = $request->only(self::DETAIL_FIELDS);
 
         foreach ($dynamicFields as $key => $value) {
             if ($value instanceof \Illuminate\Http\UploadedFile) {
@@ -403,6 +382,27 @@ class ComplianceController
         ]);
 
         return (string) $upload->id;
+    }
+
+    /** Extra per-type fields kept in compliance_details. Add a key here when a compliance form gains a field. */
+    private const DETAIL_FIELDS = ['rating'];
+
+    /** The responsible person must be someone in this account: they are emailed about the property. */
+    private function ensureResponsibleUserInAccount(mixed $userId): void
+    {
+        if (blank($userId) || bypasses_account_scope()) {
+            return;
+        }
+
+        $account = current_account();
+        $inAccount = $account && ((int) $account->owner_user_id === (int) $userId
+            || $account->users()->where('users.id', (int) $userId)->exists());
+
+        if (! $inAccount) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'responsible_user_id' => 'Choose someone from your account.',
+            ]);
+        }
     }
 
     private function complianceRecordsForCurrentAccount()

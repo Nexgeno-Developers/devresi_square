@@ -1171,6 +1171,15 @@ class PropertyRepairController
         $repairIssue = RepairIssue::findOrFail($id);
         ensureModelBelongsToCurrentAccount($repairIssue);
         $this->ensurePortalCanAccessRepair($repairIssue, 'edit');
+
+        // Deleting cascades to contractor offers, invoices, work orders and the job history, so once a
+        // contractor or the Resisquare desk has been involved the repair can only be closed.
+        if ($this->hasContractorRecords($repairIssue)) {
+            flash('This repair has contractor work on it, so it can’t be deleted. Close it instead.')->error();
+
+            return redirect()->route('admin.property_repairs.show', $repairIssue->id);
+        }
+
         $repairIssue->delete();
 
         flash('Repair issue deleted successfully')->success();
@@ -2054,6 +2063,23 @@ class PropertyRepairController
         $desk = app(\App\Services\Repairs\RepairDeskService::class);
 
         return ! $desk->openFor($repair) && ! $desk->completedFor($repair);
+    }
+
+    /** Contractor offers, requests, work orders, legacy assignments or a Resisquare desk request on this repair. */
+    private function hasContractorRecords(RepairIssue $repair): bool
+    {
+        if ($repair->awarded_offer_id) {
+            return true;
+        }
+
+        foreach (['repair_job_offers', 'repair_contractor_requests', 'work_orders', 'repair_issue_contractor_assignments', 'repair_desk_requests'] as $table) {
+            if (\Illuminate\Support\Facades\Schema::hasTable($table)
+                && \Illuminate\Support\Facades\DB::table($table)->where('repair_issue_id', $repair->id)->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function landlordMayEdit(RepairIssue $repair): bool
