@@ -222,9 +222,10 @@ class PrelaunchAndDemoBookingTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('first_name');
     }
 
-    public function test_before_launch_the_pricing_page_shows_no_prices_and_offers_early_access(): void
+    public function test_until_pricing_is_public_the_pricing_page_shows_no_prices_and_offers_early_access(): void
     {
-        config(['prelaunch.enabled' => true]);
+        // Independent of pre-launch mode: the live site may run with sign-in open.
+        config(['prelaunch.enabled' => false, 'prelaunch.pricing_public' => false]);
 
         $this->get(route('pricing'))
             ->assertOk()
@@ -296,7 +297,7 @@ class PrelaunchAndDemoBookingTest extends TestCase
 
     public function test_without_javascript_the_pricing_form_returns_to_the_page_with_the_thank_you(): void
     {
-        config(['prelaunch.enabled' => true]);
+        config(['prelaunch.pricing_public' => false]);
         $email = 'plain-'.uniqid().'@example.com';
 
         $this->from(route('pricing'))

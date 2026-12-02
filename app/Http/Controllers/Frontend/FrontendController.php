@@ -32,8 +32,8 @@ class FrontendController
 
     public function pricing()
     {
-        // Pricing is not public before launch: the page collects early-access registrations instead.
-        if (config('prelaunch.enabled')) {
+        // Until plans are decided the page collects early-access registrations instead of showing prices.
+        if (! config('prelaunch.pricing_public')) {
             return view('frontend.pricing-early-access');
         }
 

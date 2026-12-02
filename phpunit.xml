@@ -33,6 +33,7 @@
         <!-- Never call the paid Chimnie API from tests, whatever the local .env says. -->
         <env name="CHIMNIE_TEST_MODE" value="true"/>
         <env name="PRELAUNCH_MODE" value="false"/>
+        <env name="PRICING_PUBLIC" value="true"/>
         <env name="CALENDLY_URL" value=""/>
         <env name="DEMO_NOTIFY_EMAIL" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
