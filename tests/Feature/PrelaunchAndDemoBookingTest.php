@@ -265,6 +265,45 @@ class PrelaunchAndDemoBookingTest extends TestCase
             ->assertDontSee('published plans');
     }
 
+    public function test_before_launch_the_home_page_has_no_sign_in_or_trial_links(): void
+    {
+        config(['prelaunch.enabled' => true]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('coming-soon-ribbon', false)
+            ->assertDontSee('href="'.route('login').'"', false)
+            ->assertDontSee('href="'.route('register').'"', false)
+            ->assertDontSee('Start free trial');
+    }
+
+    public function test_after_launch_the_home_page_offers_sign_in_and_a_free_trial_without_early_access(): void
+    {
+        config(['prelaunch.enabled' => false]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('coming-soon-ribbon', false)
+            ->assertDontSee('data-early-access-open', false)
+            ->assertDontSee('id="early-access-dialog"', false)
+            ->assertDontSee('early-access.js', false)
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertSee('href="'.route('register').'"', false)
+            ->assertSee('Start free trial')
+            ->assertSee('Start your free trial or book a walkthrough of ResiSquare.')
+            ->assertSee('data-demo-open', false);
+    }
+
+    public function test_the_public_pricing_page_says_a_card_is_added_at_sign_up(): void
+    {
+        config(['prelaunch.enabled' => false, 'prelaunch.pricing_public' => true]);
+
+        $this->get(route('pricing'))
+            ->assertOk()
+            ->assertSee('You add a card securely with Stripe when you sign up')
+            ->assertDontSee('No card details required');
+    }
+
     public function test_early_access_saves_one_lead_per_email_and_updates_it_on_a_second_registration(): void
     {
         $email = 'lead-'.uniqid().'@example.com';

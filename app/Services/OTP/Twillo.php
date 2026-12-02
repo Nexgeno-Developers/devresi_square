@@ -9,10 +9,10 @@ class Twillo implements SendSms
 {
     public function send(string $to, string $from, string $text, ?string $template_id = null): void
     {
-        $sid   = env('TWILIO_SID');
-        $token = env('TWILIO_AUTH_TOKEN', env('TWILIO_TOKEN'));
-        $type  = env('TWILLO_TYPE', '1');
-        $fromNumber = env('VALID_TWILLO_NUMBER', env('TWILIO_FROM'));
+        $sid   = config('sms.twilio.sid');
+        $token = config('sms.twilio.token');
+        $type  = config('sms.twilio.type', '1');
+        $fromNumber = config('sms.twilio.from');
 
         if (!$sid || !$token || !$fromNumber) {
             Log::warning('Twilio not configured; message not sent.', ['to_suffix' => substr($to, -3)]);

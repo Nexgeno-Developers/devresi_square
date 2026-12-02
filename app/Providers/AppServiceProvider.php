@@ -68,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
             $this->app['config']->set('debugbar.enabled', false);
 
             // On HTTPS hosts the session cookie must never travel over plain HTTP.
-            if (str_starts_with((string) env('APP_URL', ''), 'https://')) {
+            if (str_starts_with((string) config('app.url'), 'https://')) {
                 $this->app['config']->set('session.secure', true);
             }
         } else {

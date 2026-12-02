@@ -57,6 +57,8 @@
         $companyEmail = trim((string) get_setting('company_email'));
         $companyPhone = trim((string) get_setting('company_phone'));
         $companyAddress = trim((string) get_setting('company_address'));
+        // PRELAUNCH_MODE: early-access buttons and the Coming soon ribbon. Off: sign-in and free-trial links.
+        $prelaunch = (bool) config('prelaunch.enabled');
     @endphp
     <title>{{ $siteTitle }}</title>
     <meta name="description" content="{{ $siteDescription }}">
@@ -69,10 +71,12 @@
 <body class="landing">
     <a class="skip" href="#content">Skip to content</a>
 
+@if($prelaunch)
     <div class="coming-soon-ribbon" role="status">
         <span class="coming-soon-ribbon__tag">Coming soon</span>
         <span>{{ $siteName }} is launching shortly. Register for early access or book a demo to see it first.</span>
     </div>
+@endif
 
     <header class="nav">
         <div class="wrap nav-inner">
@@ -80,11 +84,21 @@
                 <img src="{{ site_header_logo_url() }}" alt="{{ $siteName }}">
             </a>
             <nav class="nav-links" aria-label="Primary">
+@unless($prelaunch)
+                <a href="#product">Product</a>
+@endunless
                 <a href="{{ route('pricing') }}">Pricing</a>
+@unless($prelaunch)
+                <a href="{{ route('login') }}">Sign in</a>
+@endunless
             </nav>
             <div class="nav-actions">
                 <button type="button" class="btn btn-ghost" data-demo-open>Book a demo</button>
+@if($prelaunch)
                 <button type="button" class="btn btn-solid" data-early-access-open>Get early access</button>
+@else
+                <a class="btn btn-solid" href="{{ route('register') }}">Start free trial</a>
+@endif
             </div>
         </div>
     </header>
@@ -97,9 +111,16 @@
                 <h1 id="hero-title">One Workspace for Your Entire Portfolio.</h1>
                 <p class="lede">Manage properties, tenancies, rent, repairs, compliance and documents from one connected workspace.</p>
                 <div class="hero-actions">
+@if($prelaunch)
                     <button type="button" class="btn btn-solid" data-early-access-open>Get early access</button>
+@else
+                    <a class="btn btn-solid" href="{{ route('register') }}">Start free trial</a>
+@endif
                     <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                 </div>
+@unless($prelaunch)
+                <p class="fine">Start with a free trial. <a href="{{ route('pricing') }}">View pricing</a></p>
+@endunless
             </div>
 
             <div class="hero-stage" aria-hidden="true">
@@ -347,9 +368,17 @@
                 <div>
                     <p class="eyebrow">Begin</p>
                     <h2 id="close-title">Bring Your Entire Portfolio Together</h2>
+@if($prelaunch)
                     <p class="lede">Register for early access or book a walkthrough of ResiSquare.</p>
+@else
+                    <p class="lede">Start your free trial or book a walkthrough of ResiSquare.</p>
+@endif
                     <div class="hero-actions">
+@if($prelaunch)
                         <button type="button" class="btn btn-solid" data-early-access-open>Get early access</button>
+@else
+                        <a class="btn btn-solid" href="{{ route('register') }}">Start free trial</a>
+@endif
                         <button type="button" class="btn btn-line" data-demo-open>Book a demo</button>
                     </div>
                 </div>
@@ -378,18 +407,26 @@
             </div>
             <nav aria-label="Footer">
                 <a href="{{ route('pricing') }}">Pricing</a>
+@unless($prelaunch)
+                <a href="{{ route('login') }}">Sign in</a>
+                <a href="{{ route('register') }}">Register</a>
+@endunless
             </nav>
         </div>
     </footer>
 
     @include('frontend.partials.demo-dialog')
+@if($prelaunch)
     @include('frontend.partials.early-access-dialog')
+@endif
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="{{ asset('asset/js/landing.js') }}?v={{ filemtime(public_path('asset/js/landing.js')) }}" defer></script>
     <script src="{{ asset('asset/js/book-demo.js') }}?v={{ filemtime(public_path('asset/js/book-demo.js')) }}" defer></script>
+@if($prelaunch)
     <script src="{{ asset('asset/js/early-access.js') }}?v={{ filemtime(public_path('asset/js/early-access.js')) }}" defer></script>
+@endif
 </body>
 </html>

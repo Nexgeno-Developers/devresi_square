@@ -142,7 +142,7 @@
                 </div>
 
                 @php $trialDays = (int) $plans->max('trial_days'); @endphp
-                <p class="pricing_trial_footer">Eligible plans include a {{ $trialDays }}-day free trial. No card details required to start.</p>
+                <p class="pricing_trial_footer">Eligible plans include a {{ $trialDays }}-day free trial. You add a card securely with Stripe when you sign up, and nothing is charged until the trial ends.</p>
                 <p class="pricing_trial_footer">Prices shown exclude VAT where applicable.</p>
             </div>
         @endif
@@ -279,7 +279,7 @@
             <div class="pricing_faq">
                 <div>
                     <h3>Is there a free trial?</h3>
-                    <p>Yes. Eligible plans include a {{ $trialDays ?? ($plans->max('trial_days') ?: 7) }}-day free trial. No card details required to start.</p>
+                    <p>Yes. Eligible plans include a {{ $trialDays ?? ($plans->max('trial_days') ?: 7) }}-day free trial. You add a card securely with Stripe when you sign up, and nothing is charged until the trial ends.</p>
                 </div>
                 <div>
                     <h3>Do you take a percentage of rent?</h3>

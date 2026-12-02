@@ -68,3 +68,5 @@ Desktop.ini
 /software-testing-report*.html
 
 resisquare.sql
+# Local QA logins (never commit)
+docs/qa-test-accounts.md

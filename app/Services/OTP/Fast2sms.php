@@ -15,10 +15,10 @@ class Fast2sms implements SendSms
             $mobile = substr($mobile, 2);
         }
 
-        $route    = env('ROUTE', 'q');
-        $authKey  = env('AUTH_KEY', env('FAST2SMS_API_KEY'));
-        $senderId = env('SENDER_ID', '');
-        $language = env('LANGUAGE', 'english');
+        $route    = config('sms.fast2sms.route', 'q');
+        $authKey  = config('sms.fast2sms.key');
+        $senderId = config('sms.fast2sms.sender_id', '');
+        $language = config('sms.fast2sms.language', 'english');
 
         $payload = [
             'authorization' => $authKey,
@@ -31,7 +31,7 @@ class Fast2sms implements SendSms
             // DLT route — uses template_id
             $payload['sender_id']   = $senderId;
             $payload['message']     = $text;
-            $payload['entity_id']   = env('ENTITY_ID', '');
+            $payload['entity_id']   = config('sms.fast2sms.entity_id', '');
             $payload['template_id'] = $template_id ?? '';
         } else {
             // Quick SMS route

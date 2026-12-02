@@ -9,9 +9,9 @@ class Nexmo implements SendSms
 {
     public function send(string $to, string $from, string $text, ?string $template_id = null): void
     {
-        $key      = env('NEXMO_KEY');
-        $secret   = env('NEXMO_SECRET');
-        $senderId = env('NEXMO_SENDER_ID', $from);
+        $key      = config('sms.nexmo.key');
+        $secret   = config('sms.nexmo.secret');
+        $senderId = config('sms.nexmo.sender_id') ?: $from;
 
         if (!$key || !$secret) {
             Log::warning("Nexmo not configured. OTP for {$to}");

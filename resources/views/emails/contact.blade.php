@@ -10,5 +10,5 @@
     @endif 
 </p>
 <p>{!! $content !!}</p>
-<p><strong>Page URL:</strong> <a href="{{ env('APP_URL') }}">Go to the website</a></p>
+<p><strong>Page URL:</strong> <a href="{{ config('app.url') }}">Go to the website</a></p>
 

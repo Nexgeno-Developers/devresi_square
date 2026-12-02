@@ -674,11 +674,11 @@ class RegistrationController extends Controller
         }
 
         return match ($active->type) {
-            'fast2sms' => filled(env('AUTH_KEY')) || filled(env('FAST2SMS_API_KEY')),
-            'twillo' => filled(env('TWILIO_SID'))
-                && filled(env('TWILIO_AUTH_TOKEN', env('TWILIO_TOKEN')))
-                && filled(env('VALID_TWILLO_NUMBER', env('TWILIO_FROM'))),
-            'nexmo' => filled(env('NEXMO_KEY')) && filled(env('NEXMO_SECRET')),
+            'fast2sms' => filled(config('sms.fast2sms.key')),
+            'twillo' => filled(config('sms.twilio.sid'))
+                && filled(config('sms.twilio.token'))
+                && filled(config('sms.twilio.from')),
+            'nexmo' => filled(config('sms.nexmo.key')) && filled(config('sms.nexmo.secret')),
             default => false,
         };
     }

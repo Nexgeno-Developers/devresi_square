@@ -10,8 +10,8 @@
                         <table width="100%" border="0" cellspacing="0" cellpadding="0">
                             <tr>
                                 <td align="left">
-                                    {{-- <img src="https://laravel.resisquare.co.uk/storage/uploads/all/SHB1anFRGQ093q3fewMx6K5r8LcgJcLyRFsh2ate.png" alt="{{ env('APP_NAME') }}" height="32" style="display:block;"> --}}
-                                    <img src="{{ uploaded_asset($logo) }}" alt="{{ env('APP_NAME') }}" height="32" style="display:block;">
+                                    {{-- <img src="https://laravel.resisquare.co.uk/storage/uploads/all/SHB1anFRGQ093q3fewMx6K5r8LcgJcLyRFsh2ate.png" alt="{{ config('app.name') }}" height="32" style="display:block;"> --}}
+                                    <img src="{{ uploaded_asset($logo) }}" alt="{{ config('app.name') }}" height="32" style="display:block;">
                                 </td>
                                 <td align="right" style="font-size:14px; color:#555;">
                                     <a href="{{ config('app.url') }}" target="_blank" style="color:#2a7ae2; text-decoration:none; font-weight:600;">

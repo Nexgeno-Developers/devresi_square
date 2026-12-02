@@ -111,7 +111,7 @@ class EmailTemplateController extends Controller
     public function testEmail(Request $request){
         $array['view'] = 'emails.newsletter';
         $array['subject'] = "SMTP Test";
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('mail.from.address');
         $array['content'] = "This is a test email.";
 
         try {

@@ -1549,3 +1549,13 @@ h2 {
 
     .ea-page .nav-actions .btn { padding: 0 12px; white-space: nowrap; }
 }
+
+/* ---------- Launch mode header (PRELAUNCH_MODE off) ----------
+   These selectors only match launch-mode markup (Sign in link, "Start free trial" link),
+   so the pre-launch header is unaffected. */
+.nav-links a[href$="/login"], .nav-actions a.btn-solid { white-space: nowrap; }
+
+@media (max-width: 640px) {
+    /* Book a demo stays in the hero; the header keeps Sign in and Start free trial on one line. */
+    .nav-actions:has(a.btn-solid) .btn-ghost { display: none; }
+}
