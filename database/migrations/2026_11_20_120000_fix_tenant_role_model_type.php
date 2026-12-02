@@ -17,7 +17,8 @@ return new class extends Migration
         $pivotRole = config('permission.column_names.role_pivot_key') ?: 'role_id';
         $userType = \App\Models\User::class;
 
-        // A user who already has the correct row would clash on the primary key: drop the stale copy.
+        // A user who already has the correct row would clash on the primary key, so that stale copy is
+        // left as it is: nothing reads "Tenant" rows, and no rows are deleted (the /migrate page refuses deletes).
         foreach (DB::table($table)->where('model_type', 'Tenant')->get() as $row) {
             $exists = DB::table($table)
                 ->where($pivotRole, $row->{$pivotRole})
@@ -25,18 +26,14 @@ return new class extends Migration
                 ->where('model_type', $userType)
                 ->exists();
 
-            if ($exists) {
+            if (! $exists) {
                 DB::table($table)
                     ->where($pivotRole, $row->{$pivotRole})
                     ->where($key, $row->{$key})
                     ->where('model_type', 'Tenant')
-                    ->delete();
+                    ->update(['model_type' => $userType]);
             }
         }
-
-        DB::table($table)
-            ->where('model_type', 'Tenant')
-            ->update(['model_type' => $userType]);
 
         app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
     }
