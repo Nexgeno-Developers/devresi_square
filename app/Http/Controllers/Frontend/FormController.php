@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Mail\MailManager;
+use App\Mail\TeamLeadMail;
 use App\Models\FormSubmission;
 use App\Support\Calendly;
 use Illuminate\Http\Request;
@@ -70,7 +70,7 @@ class FormController
         $validated['ref_url'] = mb_substr((string) $request->headers->get('referer'), 0, 191) ?: null;
 
         $submission = FormSubmission::create($validated);
-        $this->notifyTeam($submission, 'New demo request');
+        $this->notifyTeam($submission, 'book_demo');
 
         // Return JSON for AJAX
         if ($request->ajax()) {
@@ -111,7 +111,7 @@ class FormController
             'ref_url' => mb_substr((string) $request->headers->get('referer'), 0, 191) ?: null,
         ])->save();
 
-        $this->notifyTeam($submission, $isNew ? 'New early access registration' : 'Early access registration updated');
+        $this->notifyTeam($submission, $isNew ? 'early_access' : 'early_access_updated');
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['success' => true, 'message' => self::EARLY_ACCESS_THANKS]);
@@ -135,7 +135,7 @@ class FormController
                 'calendly_event_uri' => $validated['event_uri'],
                 'calendly_invitee_uri' => $validated['invitee_uri'],
             ])->save();
-            $this->notifyTeam($submission, 'Demo meeting booked');
+            $this->notifyTeam($submission, 'demo_booked');
         }
 
         return response()->json(['success' => true]);
@@ -161,40 +161,17 @@ class FormController
     }
 
     /** Optional heads-up to the team (DEMO_NOTIFY_EMAIL). A mail problem never loses the enquiry. */
-    private function notifyTeam(FormSubmission $submission, string $heading): void
+    private function notifyTeam(FormSubmission $submission, string $kind): void
     {
         $to = trim((string) config('prelaunch.demo_notify_email'));
         if ($to === '') {
             return;
         }
 
-        $name = trim($submission->first_name.' '.$submission->last_name);
-        $rows = array_filter([
-            'Name' => $name,
-            'Email' => $submission->email,
-            'Phone' => $submission->phone,
-            'Type' => $submission->user_role
-                ? (FormSubmission::ROLES[$submission->user_role] ?? ucwords(str_replace('_', ' ', $submission->user_role)))
-                : null,
-            'Properties' => $submission->property_count,
-            'Message' => $submission->message,
-            'Preferred date' => $submission->demo_date ? rs_date($submission->demo_date) : null,
-            'Preferred time' => $submission->demo_time?->format('H:i'),
-            'Heard about us' => $submission->hear_about,
-        ]);
-
         try {
-            Mail::to($to)->send(new MailManager([
-                'subject' => $heading.': '.$name,
-                'content' => '<p><strong>'.e($heading).'</strong></p><ul>'
-                    .collect($rows)->map(fn ($value, $label) => '<li>'.e($label).': '.e($value).'</li>')->implode('')
-                    .'</ul>',
-                'reply_to' => $submission->email,
-                'reply_name' => $name,
-                'attachments' => [],
-            ]));
+            Mail::to($to)->send(new TeamLeadMail($submission, $kind));
         } catch (\Throwable $exception) {
-            Log::error('Demo request notification failed', [
+            Log::error('Team lead notification failed', [
                 'form_submission_id' => $submission->id,
                 'error' => $exception->getMessage(),
             ]);

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Mail\MailManager;
+use App\Mail\TeamLeadMail;
 use App\Models\FormSubmission;
 use App\Models\Registration;
 use App\Models\User;
@@ -179,12 +179,16 @@ class PrelaunchAndDemoBookingTest extends TestCase
             'invitee_uri' => 'https://api.calendly.com/scheduled_events/EV1/invitees/IN1',
         ])->assertOk();
 
-        Mail::assertSent(MailManager::class, 2);
-        Mail::assertSent(MailManager::class, fn (MailManager $mail) => $mail->hasTo('sales@resisquare.test')
-            && str_starts_with($mail->array['subject'], 'New demo request')
-            && str_contains($mail->array['content'], '&lt;b&gt;Dana&lt;/b&gt;')
-            && $mail->array['reply_to'] === 'dana@example.com');
-        Mail::assertSent(MailManager::class, fn (MailManager $mail) => str_starts_with($mail->array['subject'], 'Demo meeting booked'));
+        Mail::assertSent(TeamLeadMail::class, 2);
+        Mail::assertSent(TeamLeadMail::class, function (TeamLeadMail $mail) {
+            $mail->build();
+
+            return $mail->hasTo('sales@resisquare.test')
+                && str_starts_with($mail->subject, 'New demo request')
+                && $mail->hasReplyTo('dana@example.com')
+                && str_contains($mail->render(), '&lt;b&gt;Dana&lt;/b&gt;');
+        });
+        Mail::assertSent(TeamLeadMail::class, fn (TeamLeadMail $mail) => $mail->kind === 'demo_booked');
     }
 
     public function test_every_type_offered_on_the_pricing_form_is_accepted(): void
@@ -315,10 +319,19 @@ class PrelaunchAndDemoBookingTest extends TestCase
 
         $this->earlyAccess(['message' => '<script>x</script>'])->assertOk();
 
-        Mail::assertSent(MailManager::class, fn (MailManager $mail) => $mail->hasTo('sales@resisquare.test')
-            && str_starts_with($mail->array['subject'], 'New early access registration')
-            && str_contains($mail->array['content'], 'Short-stay host')
-            && str_contains($mail->array['content'], '&lt;script&gt;'));
+        Mail::assertSent(TeamLeadMail::class, function (TeamLeadMail $mail) {
+            $mail->build();
+            $html = $mail->render();
+
+            return $mail->hasTo('sales@resisquare.test')
+                && str_starts_with($mail->subject, 'New early access registration')
+                && str_contains($html, 'Short-stay host')
+                && str_contains($html, '&lt;script&gt;')
+                && ! str_contains($html, '<script>x');
+        });
+
+        $this->earlyAccess(['message' => 'Again'])->assertOk();
+        Mail::assertSent(TeamLeadMail::class, fn (TeamLeadMail $mail) => $mail->kind === 'early_access_updated');
     }
 
     private function earlyAccess(array $data = []): \Illuminate\Testing\TestResponse
