@@ -181,6 +181,11 @@ class StripeWebhookService
             return;
         }
 
+        // Without Stripe's own copy, an invoice alone must not restart a subscription that has ended.
+        if ($this->hasEnded($subscription, 'invoice.payment_succeeded', $invoice)) {
+            return;
+        }
+
         $updates = ['status' => 'active'];
         if ($periodStart = $this->invoicePeriodTimestamp($invoice, 'start')) {
             $updates['current_period_start'] = $this->carbonFromTimestamp($periodStart);
@@ -211,6 +216,12 @@ class StripeWebhookService
             return;
         }
 
+        // Stripe can send the last failed invoice after the subscription was deleted. Past due is not
+        // blocked, so applying it would reopen a cancelled account.
+        if ($this->hasEnded($subscription, 'invoice.payment_failed', $invoice)) {
+            return;
+        }
+
         $subscription->forceFill([
             'status' => 'past_due',
         ])->save();
@@ -233,6 +244,21 @@ class StripeWebhookService
                 'error' => $exception->getMessage(),
             ]);
         }
+    }
+
+    private function hasEnded(AccountSubscription $subscription, string $eventType, mixed $invoice): bool
+    {
+        if (! in_array($subscription->status, ['cancelled', 'expired'], true)) {
+            return false;
+        }
+
+        Log::info('Stripe invoice event ignored: the subscription has ended', [
+            'event_type' => $eventType,
+            'account_subscription_id' => $subscription->id,
+            'stripe_invoice_id' => $this->stripeId($invoice),
+        ]);
+
+        return true;
     }
 
     private function syncSubscriptionFromStripe(mixed $stripeSubscription, ?AccountSubscription $subscription = null): ?AccountSubscription

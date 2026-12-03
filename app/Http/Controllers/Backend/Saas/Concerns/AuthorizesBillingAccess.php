@@ -46,7 +46,9 @@ trait AuthorizesBillingAccess
                 AccountMembership::OWNER,
                 AccountMembership::ADMIN,
                 AccountMembership::STAFF,
-                AccountMembership::PROPERTY_MANAGER,
+                // Landlord contacts share the owner's allowlist (JourneyOnePortfolioHttpTest). Property
+                // managers are invited to single properties: the Stripe portal can change the card or
+                // cancel the landlord's plan, so they are left out.
                 AccountMembership::LANDLORD_CONTACT,
             ], true)
         ) {

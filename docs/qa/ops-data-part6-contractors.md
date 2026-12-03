@@ -118,8 +118,8 @@ Each dispute emailed every admin and notified the other side again, even while t
 | Bob quotes on Ada's invitation | other contractor | 403 | nothing |
 | Landlord posts a quote as the contractor | landlord | 403 | nothing |
 | Ada asks the landlord a question before quoting | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_messages` +1 |
-| Ada sends a £100 fixed quote | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_contractor_requests` ~1, `repair_job_offer_events` +1, `repair_job_offers` ~1 |
-| Ada revises the quote to £90 | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_offers` ~1 |
+| Ada sends a Â£100 fixed quote | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_contractor_requests` ~1, `repair_job_offer_events` +1, `repair_job_offers` ~1 |
+| Ada revises the quote to Â£90 | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_offers` ~1 |
 | Ada withdraws the quote | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_offers` ~1 |
 | Ada withdraws the withdrawn quote | contractor | 302 | nothing |
 | Bob declines the invitation | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_offers` ~1 |
@@ -138,7 +138,7 @@ Each dispute emailed every admin and notified the other side again, even while t
 | Ada posts in the job chat | contractor | 302 | `conversation_reads` +1, `conversations` ~1, `messages` +1, `notifications` +2 |
 | Bob posts in Ada's job chat | other contractor | 404 | nothing |
 | Ada uses the pre-award question box after award | contractor | 302 | nothing |
-| Ada asks for £50 of extra work | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_variations` +1 |
+| Ada asks for Â£50 of extra work | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_variations` +1 |
 | Ada asks for more extra work while the first is pending | contractor | 302 | nothing |
 | Ada withdraws the extra work request | contractor | 302 | `notification_logs` +2, `notifications` +1, `repair_job_offer_events` +1, `repair_job_variations` ~1 |
 | Ada withdraws it again | contractor | 302 | nothing |
@@ -173,12 +173,12 @@ Each dispute emailed every admin and notified the other side again, even while t
 |---|---|---|---|
 | Gail quotes on Gus's invitation | other contractor | 403 | nothing |
 | Gus asks the landlord a question | contractor | 302 | `compliance_job_messages` +1, `notifications` +1 |
-| Gus quotes £90 for the gas safety check | contractor | 302 | `compliance_job_offers` ~1, `notifications` +1 |
+| Gus quotes Â£90 for the gas safety check | contractor | 302 | `compliance_job_offers` ~1, `notifications` +1 |
 | Gail declines the invitation | contractor | 302 | `compliance_job_offers` ~1 |
 | Gail declines again | contractor | 302 | nothing |
 | Gus uses the question box after award | contractor | 302 | nothing |
 | Gus sets the visit time | contractor | 302 | `compliance_job_offers` ~1, `notifications` +1 |
-| Gus asks for £30 of extra work | contractor | 302 | `compliance_job_variations` +1, `notifications` +1 |
+| Gus asks for Â£30 of extra work | contractor | 302 | `compliance_job_variations` +1, `notifications` +1 |
 | Gus withdraws the extra work request | contractor | 302 | `compliance_job_variations` ~1, `notifications` +1 |
 | Gus accepts a time the landlord did not offer | contractor | 302 | nothing |
 | Gus accepts the landlord's new time | contractor | 302 | `compliance_job_offers` ~1, `notifications` +1 |
