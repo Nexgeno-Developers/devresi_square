@@ -127,7 +127,7 @@
                 <aside class="orbit orbit-rent">
                     <p>07:40 · Rent received</p>
                     <strong>£1,250</strong>
-                    <span>14 Elm Row · October invoice</span>
+                    <span>14 Elm Row · Monthly rent received</span>
                 </aside>
                 <aside class="orbit orbit-visit">
                     <p>Thursday · 09:30</p>
@@ -137,7 +137,7 @@
                 <div class="window hero-window">
                     <div class="window-bar">
                         <span class="hero-live"><i></i> Portfolio</span>
-                        <span class="window-meta">Updated this morning</span>
+                        <span class="window-meta">updated this morning</span>
                     </div>
                     <div class="app">
                         <aside class="side">
@@ -156,7 +156,7 @@
                                 <div>
                                     <p>Collected</p>
                                     <strong>£18,420</strong>
-                                    <span>October, so far</span>
+                                    <span>This month, so far</span>
                                 </div>
                                 <div>
                                     <p>Open repairs</p>
@@ -199,7 +199,7 @@
         <section class="cost" aria-labelledby="cost-title">
             <div class="wrap">
                 <header class="section-head">
-                    <p class="eyebrow">The operating cost</p>
+                    <p class="eyebrow">The problem</p>
                     <h2 id="cost-title">Too Many Systems Cost You Time and Margin</h2>
                 </header>
                 <ol class="cost-list">
@@ -292,10 +292,10 @@
                                                     <span class="chip">Paid</span>
                                                 </div>
                                                 <p class="amount">£1,250.00</p>
-                                                <p class="sheet-sub">October 2026 · 14 Elm Row</p>
+                                                <p class="sheet-sub">Monthly rent · 14 Elm Row</p>
                                                 <dl class="facts facts-lines">
                                                     <div><dt>Rent</dt><dd>£1,250.00</dd></div>
-                                                    <div><dt>Received</dt><dd>2 Oct 2026</dd></div>
+                                                    <div><dt>Received</dt><dd>On the due date</dd></div>
                                                     <div><dt>Method</dt><dd>Bank transfer</dd></div>
                                                     <div><dt>Balance</dt><dd>£0.00</dd></div>
                                                 </dl>
@@ -306,9 +306,9 @@
                                                 </div>
                                                 <p class="sheet-sub">14 Elm Row · Raised by tenant</p>
                                                 <ol class="thread">
-                                                    <li><span>9 Oct</span><strong>Raised</strong><em>Tenant report logged on the property.</em></li>
-                                                    <li><span>9 Oct</span><strong>Assigned</strong><em>Northline Heating, approved contractor.</em></li>
-                                                    <li><span>16 Oct</span><strong>Visit</strong><em>Thursday, 09:30. Confirmed.</em></li>
+                                                    <li><span>Mon</span><strong>Raised</strong><em>Tenant report logged on the property.</em></li>
+                                                    <li><span>Mon</span><strong>Assigned</strong><em>Northline Heating, approved contractor.</em></li>
+                                                    <li><span>Thu</span><strong>Visit</strong><em>Thursday, 09:30. Confirmed.</em></li>
                                                     <li><span>—</span><strong>Close</strong><em>Work is marked complete on the property record.</em></li>
                                                 </ol>
                                             @else
@@ -346,7 +346,7 @@
                     <li>
                         <time datetime="07:40">07:40</time>
                         <h3>Rent received</h3>
-                        <p>October invoice settled for 14 Elm Row. £1,250 is recorded against the tenancy.</p>
+                        <p>Monthly rent received for 14 Elm Row. £1,250 is recorded against the tenancy.</p>
                     </li>
                     <li>
                         <time datetime="13:10">13:10</time>
@@ -407,6 +407,8 @@
             </div>
             <nav aria-label="Footer">
                 <a href="{{ route('pricing') }}">Pricing</a>
+                <a href="{{ route('privacy') }}">Privacy</a>
+                <a href="{{ route('terms') }}">Terms</a>
 @unless($prelaunch)
                 <a href="{{ route('login') }}">Sign in</a>
                 <a href="{{ route('register') }}">Register</a>

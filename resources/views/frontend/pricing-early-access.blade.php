@@ -158,6 +158,8 @@
             <nav aria-label="Footer">
                 <a href="{{ route('home') }}">Home</a>
                 <a href="{{ route('pricing') }}">Pricing</a>
+                <a href="{{ route('privacy') }}">Privacy</a>
+                <a href="{{ route('terms') }}">Terms</a>
             </nav>
         </div>
     </footer>

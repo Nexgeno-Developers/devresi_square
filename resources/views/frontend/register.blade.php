@@ -152,6 +152,7 @@
                                         <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-bs-toggle="modal" data-bs-target="#trial-terms-modal">Read the trial and payment terms</button>
                                     </p>
                                 @endif
+                                <p class="small text-muted text-start mt-2 mb-0">By signing up you agree to our <a href="{{ route('terms') }}" target="_blank" rel="noopener">terms of service</a> and <a href="{{ route('privacy') }}" target="_blank" rel="noopener">privacy policy</a>.</p>
 
                                 <button type="submit" id="reg-submit-btn"
                                         class="btn btn_secondary btn-lg w-100 mt-3 justify-content-center">

@@ -145,7 +145,7 @@ Each command was run twice in a row; the second run must write nothing. The ever
 
 ## Notes (not changed)
 
-- **Staff and landlord contacts can manage billing.** Owner, staff and "landlord contact" members can open the Stripe portal, so they can change the card or cancel the plan. Existing tests set this rule (`SaasBillingAndLimitsHttpTest`, `JourneyOnePortfolioHttpTest`), so it was kept. Decision needed: should billing be owner-only?
+- **Staff and landlord contacts can manage billing.** Owner, staff and "landlord contact" members can open the Stripe portal, so they can change the card or cancel the plan. Existing tests set this rule (`SaasBillingAndLimitsHttpTest`, `JourneyOnePortfolioHttpTest`). Decided on 3 Dec 2026: keep it as it is.
 - **Plan prices don't change existing subscriptions.** A subscription keeps the price it signed up at (`price_at_signup_minor`) until Stripe moves it, so entering the final prices affects new sign-ups only.
 - **The monthly summary** writes one email log and one in-app notice per account each month. It ran once on the QA data and was silent on a second run.
 - **Login-as** only stores which account the Super Admin is in (`users` ~1). Everything else lives in the session.

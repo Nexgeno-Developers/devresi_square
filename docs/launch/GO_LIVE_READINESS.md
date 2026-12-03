@@ -13,6 +13,12 @@ Branch checked: `coming-soon` (de87d10). It contains everything on `resi/head`, 
 - The pricing page wording now matches the real sign-up flow: a card is added at Stripe and nothing is charged during the trial. (S2 fixed.)
 - `main` is fast-forwarded to `coming-soon`, so CI runs on what ships. (S7 fixed.)
 
+## Update, 3 Dec 2026
+
+- **Privacy and Terms pages added** at `/privacy` and `/terms`, linked from the home, pricing and coming-soon footers and from the sign-up page. They use the company name and email from the site settings. **The wording still needs legal review**, and the company name and email must be set in the settings before launch. (B2 partly done.)
+- Home page copy tidied: no fixed month in the demo, "updated this morning", and "The problem" above the costs section.
+- Both early-access forms (the pop-up and the pricing page) post to the same endpoint and save to the same list (`form_submissions`, type `early_access`).
+
 ## What passed
 
 - Full test suite: **512 tests, 5,047 assertions, all green** (isolated DB `resisquare_qa_suite`, fresh migrate + seed).
