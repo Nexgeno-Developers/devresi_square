@@ -1,11 +1,14 @@
-{{-- Company line and legal links for the public footers. --}}
+{{-- Legal links and company line for the public footers. Styles in asset/css/cookie-consent.css. --}}
 <div class="legal-foot">
-    <p>&copy; {{ date('Y') }} {{ config('legal.company_name') }}. All rights reserved.</p>
-    <p>Company number {{ config('legal.company_number') }}. Registered office: {{ config('legal.registered_office') }}.</p>
-    <p class="legal-foot-links">
-        <a href="{{ route('privacy') }}">Privacy Policy</a> ·
-        <a href="{{ route('terms') }}">Terms of Service</a> ·
-        <a href="{{ route('cookie.policy') }}">Cookie Policy</a> ·
+    <nav class="legal-foot-links" aria-label="Legal">
+        <a href="{{ route('privacy') }}">Privacy Policy</a>
+        <a href="{{ route('terms') }}">Terms of Service</a>
+        <a href="{{ route('cookie.policy') }}">Cookie Policy</a>
         <button type="button" class="cc-link-button" data-cookie-settings>Cookie Settings</button>
+    </nav>
+    <p class="legal-foot-company">
+        <span>&copy; {{ date('Y') }} {{ config('legal.company_name') }}. All rights reserved.</span>
+        <span>Company number {{ config('legal.company_number') }}.</span>
+        <span>Registered office: {{ config('legal.registered_office') }}.</span>
     </p>
 </div>

@@ -794,10 +794,18 @@ h2 {
 
 .foot {
     border-top: 1px solid var(--line);
-    height: 72px;
+    padding: 26px 0;
 }
 
-.foot-inner { justify-content: space-between; }
+/* The footer grows with its content: legal links and the company line on the left, site links on the right. */
+.foot .foot-inner {
+    height: auto;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px 40px;
+}
+
+.foot .foot-inner > nav { flex-shrink: 0; white-space: nowrap; }
 
 .foot p { color: var(--muted); font-size: 13px; }
 
