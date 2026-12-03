@@ -25,5 +25,5 @@ Guest · landlord owner · landlord team member (staff / property manager) · ag
 | 5 | Repairs, compliance, work orders, quotes, visits | `admin/property-repairs`, `admin/compliance`, `admin/work-orders`, `repair-quotes`, `repair-visits` | Done |
 | 6 | Contractors: registrations, marketplace, jobs, compliance jobs, profile, messages | `admin/registrations`, `contractor/*` | Done |
 | 7 | SaaS billing: plans, add-ons, subscriptions, Super Admin account actions, Stripe events, scheduled jobs | `admin/saas`, `admin/billing`, `stripe/*`, every scheduled command | Done |
-| 8 | Team and settings: users, staff, roles, branches, calendar, messaging, notifications, templates, settings, reference lists | `admin/users`, `admin/staffs`, `admin/roles`, `admin/branches`, `admin/calendar`, `admin/messages`, `admin/notifications`, templates, types and categories | |
-| 9 | Accounting (Super Admin only) | `admin/accounting`, `admin/transactions`, `admin/purchase_invoices`, credit and debit notes | |
+| 8 | Team and settings: users, staff, roles, branches, calendar, messaging, notifications, templates, settings, reference lists | `admin/users`, `admin/staffs`, `admin/roles`, `admin/branches`, `admin/calendar`, `admin/messages`, `admin/notifications`, templates, types and categories | Done |
+| 9 | Accounting (Super Admin only) | `admin/accounting`, `admin/transactions`, `admin/purchase_invoices`, credit and debit notes | Done |

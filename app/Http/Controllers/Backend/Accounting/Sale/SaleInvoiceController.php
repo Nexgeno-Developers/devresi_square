@@ -311,13 +311,21 @@ class SaleInvoiceController extends BaseCrudController
         unset($data['recurring'], $data['repeat_every_custom'], $data['repeat_type_custom']);
         $data['account_id'] = $data['account_id'] ?? current_account_id();
 
-        $invoice = $this->persistItems($data, null);
+        // The invoice and its ledger posting are saved together: if posting fails, no unposted invoice is left behind.
+        try {
+            $invoice = DB::transaction(function () use (&$data) {
+                $invoice = $this->persistItems($data, null);
+                app(SaleInvoicePenaltyService::class)->applyPenaltyIfEligible($invoice);
+                $invoice->refresh();
+                $this->postInvoiceIfNeeded($invoice);
 
-        $penaltyService = app(SaleInvoicePenaltyService::class);
-        $penaltyService->applyPenaltyIfEligible($invoice);
-        $invoice->refresh();
+                return $invoice;
+            });
+        } catch (\RuntimeException $exception) {
+            report($exception);
 
-        $this->postInvoiceIfNeeded($invoice);
+            return back()->withInput()->with('error', 'The invoice was not saved: '.$exception->getMessage());
+        }
         $this->sendInvoiceEmailOnCreation($invoice);
 
         return redirect()->route($this->routeName . '.index')
@@ -483,17 +491,25 @@ class SaleInvoiceController extends BaseCrudController
         unset($data['recurring'], $data['repeat_every_custom'], $data['repeat_type_custom']);
         $data['account_id'] = $invoice->account_id ?: current_account_id();
 
-        $invoice = $this->persistItems($data, $invoice);
+        try {
+            $invoice = DB::transaction(function () use (&$data, $invoice, $penaltyAlreadyApplied) {
+                $invoice = $this->persistItems($data, $invoice);
+                $penaltyService = app(SaleInvoicePenaltyService::class);
+                if ($penaltyAlreadyApplied) {
+                    $penaltyService->reconcileAppliedPenaltyStatus($invoice);
+                } else {
+                    $penaltyService->applyPenaltyIfEligible($invoice);
+                }
+                $invoice->refresh();
+                $this->postInvoiceIfNeeded($invoice);
 
-        $penaltyService = app(SaleInvoicePenaltyService::class);
-        if ($penaltyAlreadyApplied) {
-            $penaltyService->reconcileAppliedPenaltyStatus($invoice);
-        } else {
-            $penaltyService->applyPenaltyIfEligible($invoice);
+                return $invoice;
+            });
+        } catch (\RuntimeException $exception) {
+            report($exception);
+
+            return back()->withInput()->with('error', 'The invoice was not changed: '.$exception->getMessage());
         }
-        $invoice->refresh();
-
-        $this->postInvoiceIfNeeded($invoice);
 
         if ($previousStatus !== $invoice->status) {
             if ($invoice->status === 'issued') {
@@ -511,6 +527,21 @@ class SaleInvoiceController extends BaseCrudController
 
         return redirect()->route($this->routeName . '.index')
             ->with('success', $this->title . ' updated successfully.');
+    }
+
+    /**
+     * Deleting only removes the invoice and its lines, so a posted invoice would leave its revenue and
+     * receivable in the ledger. Posted invoices are cancelled first, which takes the posting back out.
+     */
+    public function destroy(int $id)
+    {
+        $invoice = $this->query()->findOrFail($id);
+        if (in_array((string) $invoice->status, ['issued', 'partial', 'paid', 'posted'], true)
+            || GlJournal::issueFor('sale', $invoice->id)->exists()) {
+            return back()->with('error', 'Invoice '.$invoice->invoice_no.' is posted to the ledger. Cancel it first, then delete it.');
+        }
+
+        return parent::destroy($id);
     }
 
     private function persistItems(array &$data, ?SysSaleInvoice $invoice): SysSaleInvoice
@@ -730,6 +761,13 @@ class SaleInvoiceController extends BaseCrudController
     {
         $invoice->loadMissing('user');
         if (in_array($invoice->status, ['draft', 'cancelled'], true) || ! $invoice->user) {
+            return;
+        }
+        // Notifications belong to an account. An invoice raised outside one (Super Admin not switched into an
+        // account) is saved and posted; only the email is skipped, instead of failing after the save.
+        if (! $invoice->account_id) {
+            \Illuminate\Support\Facades\Log::warning('Sale invoice issued without an account; email not sent', ['invoice_id' => $invoice->id]);
+
             return;
         }
 

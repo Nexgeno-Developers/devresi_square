@@ -79,6 +79,9 @@ class GlJournalLineController extends BaseCrudController
         $data = $this->preparePayload($request, $data);
 
         $journal = GlJournal::findOrFail($data['gl_journal_id']);
+        if ($block = $journal->manualChangeBlock()) {
+            return redirect()->back()->withInput()->with('error', $block);
+        }
         $existingDebits = (float) $journal->lines()->sum('debit');
         $existingCredits = (float) $journal->lines()->sum('credit');
         $newDebits = $existingDebits + (float) $data['debit'];
@@ -101,6 +104,12 @@ class GlJournalLineController extends BaseCrudController
         $data = $this->preparePayload($request, $data);
 
         $journal = GlJournal::findOrFail($data['gl_journal_id']);
+        // Both the journal the line is in now and the one it would move to must be open to manual changes.
+        foreach (array_unique([(int) $item->gl_journal_id, (int) $journal->id]) as $journalId) {
+            if ($block = GlJournal::findOrFail($journalId)->manualChangeBlock()) {
+                return redirect()->back()->withInput()->with('error', $block);
+            }
+        }
         $existingDebits = (float) $journal->lines()->where('id', '!=', $id)->sum('debit') + (float) $data['debit'];
         $existingCredits = (float) $journal->lines()->where('id', '!=', $id)->sum('credit') + (float) $data['credit'];
 
@@ -112,5 +121,15 @@ class GlJournalLineController extends BaseCrudController
 
         return redirect()->route($this->routeName . '.index')
             ->with('success', $this->title . ' updated successfully.');
+    }
+
+    public function destroy(int $id)
+    {
+        $item = $this->query()->findOrFail($id);
+        if ($block = GlJournal::findOrFail($item->gl_journal_id)->manualChangeBlock()) {
+            return redirect()->back()->with('error', $block);
+        }
+
+        return parent::destroy($id);
     }
 }

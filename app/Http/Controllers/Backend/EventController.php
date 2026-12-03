@@ -1304,7 +1304,7 @@ class EventController
 
     public function respond(Request $request, Event $event)
     {
-        $this->assertStaffCalendarAccess();
+        $this->assertStaffCalendarAccess(true);
         ensureModelBelongsToCurrentAccount($event);
 
         $validated = $request->validate([
@@ -1322,11 +1322,14 @@ class EventController
         return response()->json(['success' => true, 'status' => $event->fresh()->status]);
     }
 
-    private function assertStaffCalendarAccess(): void
+    private function assertStaffCalendarAccess(bool $answeringInvite = false): void
     {
         $user = auth()->user();
         abort_unless($user, 403);
         abort_if(is_tenant_portal_user($user) || $user->hasRole('Contractor'), 403);
+        // The account calendar holds every property's visits. Co-owners and other portal contacts may
+        // answer an invitation, but not see, book, move or cancel the workspace's events.
+        abort_if(! $answeringInvite && \App\Support\WorkspaceAccess::isPortalUser($user), 403);
     }
 
     private function notifyVisit(Event $event, CrmNotificationEvent $notificationEvent, string $milestone): void

@@ -34,6 +34,37 @@ class GlJournal extends Model
         });
     }
 
+    /** Source types the posting service writes. Those journals follow their invoice or payment. */
+    public const SYSTEM_SOURCE_PATTERN = '/^(sale_invoice|purchase_invoice|receipt|payment|credit_note|debit_note|rent|deposit|advance)/';
+
+    public function isSystemPosted(): bool
+    {
+        return self::isSystemSourceType($this->source_type);
+    }
+
+    public static function isSystemSourceType(?string $sourceType): bool
+    {
+        return $sourceType !== null && $sourceType !== '' && preg_match(self::SYSTEM_SOURCE_PATTERN, $sourceType) === 1;
+    }
+
+    public function isInClosedPeriod(): bool
+    {
+        return $this->date !== null && GlPeriodClose::isClosed(\Illuminate\Support\Carbon::parse($this->date)->format('Y-m'));
+    }
+
+    /** Why this journal cannot be changed by hand, or null. */
+    public function manualChangeBlock(): ?string
+    {
+        if ($this->isSystemPosted()) {
+            return 'Journal #'.$this->id.' was posted from an invoice or payment. Change that record instead, so the ledger stays in step with it.';
+        }
+        if ($this->isInClosedPeriod()) {
+            return 'Journal #'.$this->id.' is in a closed period ('.\Illuminate\Support\Carbon::parse($this->date)->format('Y-m').'). Reopen the period first.';
+        }
+
+        return null;
+    }
+
     public function scopeActive($query)
     {
         return $query->whereNull('reversal_of_id')->whereDoesntHave('reversal');

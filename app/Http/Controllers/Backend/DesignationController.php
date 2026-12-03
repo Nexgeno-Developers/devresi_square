@@ -48,6 +48,7 @@ class DesignationController
             'permissions' => 'nullable|array',
             'permissions.*' => 'integer|exists:permissions,id',
         ]);
+        \App\Support\PlatformPermissions::assertGrantable($request->input('permissions', []));
 
         $designation = Designation::create([
             'account_id' => current_account_id(),
@@ -95,6 +96,7 @@ class DesignationController
             'permissions' => 'nullable|array',
             'permissions.*' => 'integer|exists:permissions,id',
         ]);
+        \App\Support\PlatformPermissions::assertGrantable($request->input('permissions', []));
 
         $designation = Designation::findOrFail($id);
         ensureModelBelongsToCurrentAccount($designation);

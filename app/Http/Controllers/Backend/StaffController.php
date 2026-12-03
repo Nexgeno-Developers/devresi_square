@@ -97,6 +97,9 @@ class StaffController extends Controller
             return back()->withInput();
         }
 
+        $this->ensureDesignationUsable((int) $data['designation_id']);
+        \App\Support\PlatformPermissions::assertGrantable($data['custom_permissions'] ?? []);
+
         DB::beginTransaction();
         try {
             $accountId = current_account_id();
@@ -249,6 +252,9 @@ class StaffController extends Controller
             flashValidationErrors($e);
             return back()->withInput();
         }
+
+        $this->ensureDesignationUsable((int) $data['designation_id']);
+        \App\Support\PlatformPermissions::assertGrantable($data['custom_permissions'] ?? []);
 
         DB::beginTransaction();
         try {
@@ -406,7 +412,21 @@ class StaffController extends Controller
         return Branch::orderBy('name')->get();
     }
 
-    private function canCustomizeStaffPermissions(): bool
+    /** Staff take their permissions from the designation, so only the shared ones or the account's own may be used. */
+    private function ensureDesignationUsable(int $designationId): void
+    {
+        if (bypasses_account_scope()) {
+            return;
+        }
+
+        $usable = Designation::query()
+            ->whereKey($designationId)
+            ->where(fn ($query) => $query->whereNull('account_id')->orWhere('account_id', current_account_id()))
+            ->exists();
+        abort_unless($usable, 404);
+    }
+
+        private function canCustomizeStaffPermissions(): bool
     {
         return $this->saasLimitError('roles_permissions') === null;
     }

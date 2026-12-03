@@ -48,7 +48,12 @@ class GlJournalController extends BaseCrudController
         return [
             'date' => ['required', 'date'],
             'memo' => ['nullable', 'string', 'max:255'],
-            'source_type' => ['nullable', 'string', 'max:255'],
+            // Posted source types belong to the posting service; a manual journal cannot pose as one.
+            'source_type' => ['nullable', 'string', 'max:255', function ($attribute, $value, $fail) {
+                if (GlJournal::isSystemSourceType($value)) {
+                    $fail('That source type is used by automatic postings. Leave it empty for a manual journal.');
+                }
+            }],
             'source_id' => ['nullable', 'integer', 'min:1'],
             'reversal_of_id' => ['nullable', 'integer', 'exists:gl_journals,id', Rule::notIn([$id])],
         ];
@@ -74,6 +79,9 @@ class GlJournalController extends BaseCrudController
     public function update(Request $request, int $id)
     {
         $item = $this->query()->findOrFail($id);
+        if ($block = $item->manualChangeBlock()) {
+            return redirect()->back()->withInput()->with('error', $block);
+        }
         $data = $request->validate($this->rules($id));
 
         $period = Carbon::parse($data['date'])->format('Y-m');
@@ -87,5 +95,15 @@ class GlJournalController extends BaseCrudController
 
         return redirect()->route($this->routeName . '.index')
             ->with('success', $this->title . ' updated successfully.');
+    }
+
+    public function destroy(int $id)
+    {
+        $item = $this->query()->findOrFail($id);
+        if ($block = $item->manualChangeBlock()) {
+            return redirect()->back()->with('error', $block);
+        }
+
+        return parent::destroy($id);
     }
 }
