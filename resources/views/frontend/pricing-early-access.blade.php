@@ -9,6 +9,7 @@
         'coins' => '<ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M3 11v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="15" cy="14" rx="6" ry="2.5"/><path d="M9 14v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4"/>',
         'wrench' => '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8a2.1 2.1 0 0 1-3-3l8-8-1.3-1.3a4 4 0 0 0-5-5l2.6 2.6-1.4 3-3 1.4-2.6-2.6"/>',
         'file' => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+        'shield' => '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6"/>',
         'calendar' => '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
         'people' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/>',
     ];
@@ -21,7 +22,7 @@
         ['calendar', 'Calendar & Tenant Access', 'Keep key dates in view and give tenants a simple, secure way to stay informed.'],
         ['people', 'Contractor Access', 'Invite trusted contractors, assign jobs and keep updates, visits and invoices together.'],
     ];
-    $previewNav = [['home', 'Dashboard'], ['home', 'Properties'], ['calendar', 'Tenancies'], ['coins', 'Rent'], ['wrench', 'Repairs'], ['file', 'Documents'], ['people', 'People']];
+    $previewNav = [['home', 'Dashboard'], ['home', 'Properties'], ['calendar', 'Tenancies'], ['coins', 'Rent'], ['wrench', 'Repairs'], ['shield', 'Compliance'], ['calendar', 'Calendar'], ['file', 'Documents'], ['people', 'People']];
     $metrics = [['home', '24', 'Properties'], ['people', '22', 'Tenancies'], ['wrench', '6', 'Open Repairs'], ['calendar', '3', 'This Week']];
     $activity = [
         ['wrench', 'Repair updated – Flat 4, River Point', 'Today'],
@@ -146,7 +147,7 @@
     <footer class="foot">
         <div class="wrap foot-inner">
             <div>
-                <p data-site-footer-name>&copy; {{ date('Y') }} {{ $siteName }}</p>
+                @include('frontend.partials.legal-footer')
                 @if($companyEmail || $companyPhone || $companyAddress)
                     <p class="foot-contact" data-site-footer-contact>
                         @if($companyEmail)<a href="mailto:{{ $companyEmail }}">{{ $companyEmail }}</a>@endif
@@ -158,13 +159,12 @@
             <nav aria-label="Footer">
                 <a href="{{ route('home') }}">Home</a>
                 <a href="{{ route('pricing') }}">Pricing</a>
-                <a href="{{ route('privacy') }}">Privacy</a>
-                <a href="{{ route('terms') }}">Terms</a>
             </nav>
         </div>
     </footer>
 
     @include('frontend.partials.demo-dialog')
+    @include('frontend.partials.cookie-consent')
 
     <script src="{{ asset('asset/js/book-demo.js') }}?v={{ filemtime(public_path('asset/js/book-demo.js')) }}" defer></script>
     <script src="{{ asset('asset/js/early-access.js') }}?v={{ filemtime(public_path('asset/js/early-access.js')) }}" defer></script>

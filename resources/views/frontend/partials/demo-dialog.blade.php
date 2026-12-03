@@ -1,7 +1,9 @@
-{{-- "Book a demo" dialog used by the home and Coming soon pages. Needs asset/js/book-demo.js. --}}
+{{-- "Book a demo" dialog used by the home, pricing and Coming soon pages. Needs asset/js/book-demo.js.
+     It sits in a <template> so it is not part of the page (or its text) until someone clicks Book a demo. --}}
 @php
     $calendly = \App\Support\Calendly::url();
 @endphp
+<template id="demo-dialog-template">
 <dialog class="demo" id="demo-dialog" aria-labelledby="demo-title">
     <form class="demo-form" method="POST" action="{{ route('form.submit', 'book_demo') }}" data-book-demo>
         @csrf
@@ -58,3 +60,4 @@
         </div>
     </form>
 </dialog>
+</template>

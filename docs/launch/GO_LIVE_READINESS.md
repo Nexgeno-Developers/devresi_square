@@ -15,8 +15,8 @@ Branch checked: `coming-soon` (de87d10). It contains everything on `resi/head`, 
 
 ## Update, 3 Dec 2026
 
-- **Privacy and Terms pages added** at `/privacy` and `/terms`, linked from the home, pricing and coming-soon footers and from the sign-up page. They use the company name and email from the site settings. **The wording still needs legal review**, and the company name and email must be set in the settings before launch. (B2 partly done.)
-- Home page copy tidied: no fixed month in the demo, "updated this morning", and "The problem" above the costs section.
+- **Privacy Policy, Terms of Service and Cookie Policy are live** at `/privacy-policy`, `/terms` and `/cookie-policy`, using the client's final wording (RESISQUARE LTD, company number 14713050, 128 City Road, London EC1V 2NX, hello@resisquare.co.uk; set in `config/legal.php`). Every public footer shows the company line and Privacy Policy · Terms of Service · Cookie Policy · Cookie Settings. A cookie banner and Cookie Settings panel ask before any analytics, marketing or functional cookies; today the site sets only necessary cookies, and Calendly's in-page widget waits for functional consent. (B2 done.)
+- Home page copy tidied: no fixed month in the demo, "updated this morning", "Across 4 countries", and "The problem" above the costs section. The pricing page preview lists Compliance and Calendar, and the Book a demo pop-up is only added to the page when it is opened.
 - Both early-access forms (the pop-up and the pricing page) post to the same endpoint and save to the same list (`form_submissions`, type `early_access`).
 
 ## What passed

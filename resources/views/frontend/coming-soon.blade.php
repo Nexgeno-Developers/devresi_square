@@ -42,13 +42,13 @@
 
     <footer class="foot">
         <div class="wrap foot-inner">
-            <p>&copy; {{ date('Y') }} {{ $siteName }}</p>
+            @include('frontend.partials.legal-footer')
             @if($companyEmail)<p><a href="mailto:{{ $companyEmail }}">{{ $companyEmail }}</a></p>@endif
-            <p><a href="{{ route('privacy') }}">Privacy</a> · <a href="{{ route('terms') }}">Terms</a></p>
         </div>
     </footer>
 
     @include('frontend.partials.demo-dialog')
+    @include('frontend.partials.cookie-consent')
 
     <script src="{{ asset('asset/js/book-demo.js') }}?v={{ filemtime(public_path('asset/js/book-demo.js')) }}" defer></script>
 </body>

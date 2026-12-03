@@ -151,7 +151,7 @@
                                 <div>
                                     <p>Properties</p>
                                     <strong>24</strong>
-                                    <span>Across 4 cities</span>
+                                    <span>Across 4 countries</span>
                                 </div>
                                 <div>
                                     <p>Collected</p>
@@ -396,7 +396,7 @@
     <footer class="foot">
         <div class="wrap foot-inner">
             <div>
-                <p data-site-footer-name>&copy; {{ date('Y') }} {{ $siteName }}</p>
+                @include('frontend.partials.legal-footer')
                 @if($companyEmail || $companyPhone || $companyAddress)
                     <p class="foot-contact" data-site-footer-contact>
                         @if($companyEmail)<a href="mailto:{{ $companyEmail }}">{{ $companyEmail }}</a>@endif
@@ -407,8 +407,6 @@
             </div>
             <nav aria-label="Footer">
                 <a href="{{ route('pricing') }}">Pricing</a>
-                <a href="{{ route('privacy') }}">Privacy</a>
-                <a href="{{ route('terms') }}">Terms</a>
 @unless($prelaunch)
                 <a href="{{ route('login') }}">Sign in</a>
                 <a href="{{ route('register') }}">Register</a>
@@ -418,6 +416,7 @@
     </footer>
 
     @include('frontend.partials.demo-dialog')
+    @include('frontend.partials.cookie-consent')
 @if($prelaunch)
     @include('frontend.partials.early-access-dialog')
 @endif

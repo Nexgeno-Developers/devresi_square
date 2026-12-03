@@ -178,8 +178,10 @@ Route::group(['middleware' => 'web'], function () {
 
     Route::view('/contractor-terms', 'frontend.contractor.terms')->name('contractor.terms');
     // Public legal pages: open in pre-launch and after launch.
-    Route::view('/privacy', 'frontend.legal.privacy')->name('privacy');
+    Route::view('/privacy-policy', 'frontend.legal.privacy')->name('privacy');
+    Route::permanentRedirect('/privacy', '/privacy-policy');
     Route::view('/terms', 'frontend.legal.terms')->name('terms');
+    Route::view('/cookie-policy', 'frontend.legal.cookies')->name('cookie.policy');
     Route::middleware('prelaunch')->group(function () {
         Route::get('/contractor/claim/{user}', [ContractorClaimController::class, 'show'])
             ->middleware('throttle:20,1')

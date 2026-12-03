@@ -35,6 +35,7 @@
         @yield('content')
     </div>
     <x-frontend.footer/>
+    @include('frontend.partials.cookie-consent')
     <script src="{{ asset('asset/js/jquery.min.js') }}"></script>
     <script src="{{ asset('asset/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('asset/js/carousel.js') }}"></script>

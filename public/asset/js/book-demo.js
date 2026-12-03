@@ -17,20 +17,46 @@
         recordBooking(active, event.data.payload || {});
     });
 
+    // The dialog waits in a <template> and is added to the page the first time it is opened.
+    function demoDialog() {
+        let dialog = document.getElementById('demo-dialog');
+        if (dialog) {
+            return dialog;
+        }
+        const template = document.getElementById('demo-dialog-template');
+        if (!template) {
+            return null;
+        }
+        document.body.appendChild(template.content.cloneNode(true));
+        dialog = document.getElementById('demo-dialog');
+        wireDialog(dialog);
+        dialog.querySelectorAll('form[data-book-demo]').forEach(bindForm);
+
+        return dialog;
+    }
+
     function bindDialog() {
-        const dialog = document.getElementById('demo-dialog');
-        if (!dialog) {
+        if (!document.getElementById('demo-dialog') && !document.getElementById('demo-dialog-template')) {
             return;
+        }
+        if (document.getElementById('demo-dialog')) {
+            wireDialog(document.getElementById('demo-dialog'));
         }
         document.querySelectorAll('[data-demo-open]').forEach(function (button) {
             button.addEventListener('click', function () {
+                const dialog = demoDialog();
+                if (!dialog) {
+                    return;
+                }
                 if (window.__landingLenis) {
                     window.__landingLenis.stop();
                 }
                 dialog.showModal();
             });
         });
+    }
 
+    function wireDialog(dialog) {
         dialog.querySelector('[data-demo-close]').addEventListener('click', function () {
             dialog.close();
         });
@@ -131,6 +157,12 @@
             return;
         }
         active = { form: form, booking: booking };
+        // Calendly's in-page widget sets its own cookies, so it waits for functional-cookie consent.
+        // Without it, Calendly opens on its own site in a new tab.
+        if (window.rsCookieConsent && !window.rsCookieConsent.allowed('functional')) {
+            window.open(booking.url, '_blank', 'noopener');
+            return;
+        }
         loadCalendly().then(function () {
             closeHost(form); // an open dialog or modal would sit over Calendly or trap the keyboard
             window.Calendly.initPopupWidget({ url: booking.url, prefill: booking.prefill });
