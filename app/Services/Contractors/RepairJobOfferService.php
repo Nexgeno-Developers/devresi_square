@@ -614,6 +614,12 @@ class RepairJobOfferService
         if ($offer->status !== RepairJobOffer::JOB_ACCEPTED) {
             throw new ContractorMarketplaceException('This job is not active.');
         }
+        // Once marked complete, the landlord's sign-off and the invoice depend on that state; it never goes back.
+        if ($offer->isFinished()) {
+            throw new ContractorMarketplaceException($offer->job_status === RepairJobOffer::JOB_COMPLETED
+                ? 'This job is already marked complete.'
+                : 'The landlord has already confirmed this job.');
+        }
         $offer->loadMissing('repairIssue.tenant', 'invitedBy');
         switch ($step) {
             case 'schedule':
@@ -698,6 +704,9 @@ class RepairJobOfferService
         $side === 'contractor' ? $this->assertContractor($offer, $actor) : $this->assertLandlord($offer, $actor);
         if ($offer->status !== RepairJobOffer::JOB_ACCEPTED) {
             throw new ContractorMarketplaceException('Only an awarded job can be disputed.');
+        }
+        if ($offer->disputed_at) {
+            throw new ContractorMarketplaceException('This job is already disputed. Our team will be in touch.');
         }
         $offer->forceFill(['disputed_at' => now(), 'dispute_reason' => $reason])->save();
         $this->log($offer, $offer->status, $offer->status, $actor, 'Dispute raised by '.$side.': '.$reason);

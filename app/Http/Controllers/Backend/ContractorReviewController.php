@@ -153,8 +153,9 @@ class ContractorReviewController extends Controller
         $label = $spec['label'] ?? $baseType;
 
         if ($data['decision'] === 'reject') {
+            $code = $data['reason_code'] ?? null;
             $reason = trim(implode(': ', array_filter([
-                $data['reason_code'] && $data['reason_code'] !== 'other' ? config('contractor_marketplace.reject_reasons.'.$data['reason_code']) : null,
+                $code && $code !== 'other' ? config('contractor_marketplace.reject_reasons.'.$code) : null,
                 $data['reason'] ?? null,
             ])));
             if ($reason === '') {
@@ -361,6 +362,10 @@ class ContractorReviewController extends Controller
             'cis_status' => ['nullable', Rule::in(['unverified', 'gross', 'net_20', 'higher_30'])],
             'review_note' => ['nullable', 'string', 'max:2000'],
         ]);
+        // Suspended and removed contractors come back through Reinstate, which also restores the company number.
+        if ($refusal = $this->refuseUnless($profile, self::IN_REVIEW, 'approved')) {
+            return $refusal;
+        }
         $profile->load(['documents', 'tradeApprovals']);
         if ($block = $this->approvalBlock($profile)) {
             return back()->with('error', 'Cannot approve yet. '.$block);

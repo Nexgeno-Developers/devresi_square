@@ -60,6 +60,7 @@ class ContractorProfileController extends Controller
     public function updateBusiness(Request $request)
     {
         $profile = $this->profile($request);
+        abort_if($profile->approval_status === ContractorProfile::REMOVED, 403, 'This contractor account has been removed.');
         $data = $request->validate([
             'trading_type' => ['required', Rule::in(['sole_trader', 'limited_company'])],
             'trading_name' => ['nullable', 'string', 'max:255'],
@@ -182,6 +183,8 @@ class ContractorProfileController extends Controller
     public function updateDocuments(Request $request)
     {
         $profile = $this->profile($request);
+        // Removal starts the document retention clock; a removed account must not store new documents.
+        abort_if($profile->approval_status === ContractorProfile::REMOVED, 403, 'This contractor account has been removed.');
         $profile->load(['documents', 'tradeApprovals']);
         $allowed = array_merge(ContractorCompliance::requiredDocuments($profile), ContractorCompliance::optionalDocuments($profile));
 
