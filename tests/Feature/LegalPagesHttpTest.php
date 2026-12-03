@@ -77,4 +77,26 @@ class LegalPagesHttpTest extends TestCase
             ->assertDontSee('October')
             ->assertDontSee('The operating cost');
     }
+
+    public function test_pre_launch_pages_have_no_sign_in_or_sign_up_links(): void
+    {
+        $signIn = 'href="'.route('login').'"';
+        $signUp = 'href="'.route('register').'"';
+
+        foreach ([false, true] as $pricingPublic) {
+            config(['prelaunch.enabled' => true, 'prelaunch.pricing_public' => $pricingPublic]);
+
+            foreach ([route('home'), route('pricing'), route('coming-soon'), route('privacy'), route('terms'), route('cookie.policy')] as $page) {
+                $html = $this->get($page)->assertOk()->getContent();
+                $this->assertStringNotContainsString($signIn, $html, $page.' links to sign in during pre-launch.');
+                $this->assertStringNotContainsString($signUp, $html, $page.' links to sign up during pre-launch.');
+                $this->assertStringNotContainsString(route('register').'?plan_id', $html, $page.' links to a plan sign-up during pre-launch.');
+            }
+        }
+
+        // After launch the home page and the plans page offer them again.
+        config(['prelaunch.enabled' => false, 'prelaunch.pricing_public' => true]);
+        $this->get(route('home'))->assertSee($signIn, false)->assertSee($signUp, false);
+        $this->get(route('pricing'))->assertSee('Start Free Trial');
+    }
 }

@@ -124,12 +124,17 @@
                                     </ul>
                                 </div>
                             </div>
+                            @if(config('prelaunch.enabled'))
+                                {{-- Prices can be shown before launch, but sign-up only opens at launch. --}}
+                                <span class="btn btn_secondary pricing_btn disabled" aria-disabled="true">Coming soon</span>
+                            @else
                             <a class="btn btn_secondary pricing_btn js-register-plan"
                                 href="{{ route('register', ['plan_id' => $plan->id, 'billing_cycle' => 'monthly', 'account_type' => $plan->target_account_type]) }}"
                                 data-monthly-url="{{ route('register', ['plan_id' => $plan->id, 'billing_cycle' => 'monthly', 'account_type' => $plan->target_account_type]) }}"
                                 data-annual-url="{{ route('register', ['plan_id' => $plan->id, 'billing_cycle' => 'annual', 'account_type' => $plan->target_account_type]) }}">
                                 Start Free Trial
                             </a>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -304,7 +309,7 @@
                 <p class="pricing_lead">Manage your properties, tenancies, rent, repairs, compliance and documents from one connected workspace.</p>
                 <div class="pricing_cta">
                     @php $entryPlan = $plans->first(); @endphp
-                    @if($entryPlan)
+                    @if($entryPlan && ! config('prelaunch.enabled'))
                         <a class="btn btn_secondary js-register-plan"
                             href="{{ route('register', ['plan_id' => $entryPlan->id, 'billing_cycle' => 'monthly', 'account_type' => $entryPlan->target_account_type]) }}"
                             data-monthly-url="{{ route('register', ['plan_id' => $entryPlan->id, 'billing_cycle' => 'monthly', 'account_type' => $entryPlan->target_account_type]) }}"

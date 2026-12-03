@@ -22,7 +22,8 @@
                             <button type="submit" class="nav-link btn btn-link">Logout</button>
                         </form>
                     </div>
-                @else
+                @elseif (! config('prelaunch.enabled'))
+                    {{-- Sign-in and sign-up stay hidden until launch (PRELAUNCH_MODE). --}}
                     <div class="nav-item">
                         <a class="nav-link" href="{{ route('login') }}">Login</a>
                     </div>
