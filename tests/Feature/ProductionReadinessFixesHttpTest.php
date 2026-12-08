@@ -175,6 +175,94 @@ class ProductionReadinessFixesHttpTest extends TestCase
             ->assertStatus(405);
     }
 
+    public function test_enquiries_go_to_the_notify_address_with_the_cc_copied(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        config([
+            'prelaunch.demo_notify_email' => 'hello@resisquare.test',
+            'prelaunch.demo_notify_cc' => 'rai@resisquare.test, HELLO@resisquare.test, not-an-address',
+        ]);
+
+        $this->postJson(route('form.submit', 'early_access'), [
+            'full_name' => 'Ada Lead',
+            'email' => 'ada-'.uniqid().'@example.org',
+            'user_role' => array_key_first(\App\Models\FormSubmission::ROLES),
+        ])->assertOk();
+
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\TeamLeadMail::class, function ($mail) {
+            return $mail->hasTo('hello@resisquare.test')
+                && $mail->hasCc('rai@resisquare.test')
+                && count($mail->cc) === 1;
+        });
+    }
+
+    public function test_replies_default_to_the_reply_address_unless_an_email_sets_its_own(): void
+    {
+        config([
+            'mail.default' => 'array',
+            'mail.from' => ['address' => 'contact@resisquare.test', 'name' => 'ResiSquare'],
+            'mail.reply_to' => ['address' => 'hello@resisquare.test', 'name' => 'ResiSquare'],
+        ]);
+        app('mail.manager')->forgetMailers();
+
+        $replyTo = function (\Illuminate\Contracts\Mail\Mailable $mailable): array {
+            \Illuminate\Support\Facades\Mail::to('someone@example.org')->send($mailable);
+            $sent = app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+
+            return array_map(fn ($address) => $address->getAddress(), $sent->getReplyTo());
+        };
+
+        // A plain customer email: replies go to hello@.
+        $this->assertSame(['hello@resisquare.test'], $replyTo(new \App\Mail\MailManager([
+            'subject' => 'Plain', 'content' => '<p>Hi</p>',
+        ])));
+
+        // An email with its own reply address (e.g. the agent's): only that one.
+        $this->assertSame(['agent@example.org'], $replyTo(new \App\Mail\MailManager([
+            'subject' => 'From your agent', 'content' => '<p>Hi</p>', 'reply_to' => 'agent@example.org',
+        ])));
+
+        // An enquiry notice: replies go to the visitor only.
+        $submission = new \App\Models\FormSubmission([
+            'first_name' => 'Vi', 'last_name' => 'Sitor', 'email' => 'visitor@example.org', 'form_type' => 'early_access',
+        ]);
+        $this->assertSame(['visitor@example.org'], $replyTo(new \App\Mail\TeamLeadMail($submission, 'early_access')));
+    }
+
+    public function test_smtp_screen_rewrites_unquoted_and_duplicated_env_lines(): void
+    {
+        $dir = sys_get_temp_dir().'/rs-env-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/.env', "APP_NAME=ResiSquare\nMAIL_HOST=smtp.gmail.com\nOTHER=1\nMAIL_HOST=old.example\n");
+
+        $admin = User::create([
+            'name' => 'Env check '.uniqid(),
+            'email' => 'env-'.uniqid().'@resisquare.test',
+            'password' => bcrypt('password'),
+            'status' => 1,
+        ]);
+        $admin->assignRole(Role::findOrCreate('Super Admin', 'web'));
+        $this->actingAs($admin);
+
+        $original = $this->app->basePath();
+        $this->app->setBasePath($dir);
+        try {
+            $controller = new \App\Http\Controllers\Backend\BusinessSettingsController();
+            $controller->overWriteEnvFile('MAIL_HOST', 'mail.resisquare.co.uk');
+            $controller->overWriteEnvFile('MAIL_FROM_ADDRESS', 'contact@resisquare.co.uk');
+            $env = file_get_contents($dir.'/.env');
+        } finally {
+            $this->app->setBasePath($original);
+            @unlink($dir.'/.env');
+            @rmdir($dir);
+        }
+
+        $this->assertSame(1, substr_count($env, 'MAIL_HOST='));
+        $this->assertStringContainsString('MAIL_HOST="mail.resisquare.co.uk"', $env);
+        $this->assertStringContainsString('MAIL_FROM_ADDRESS="contact@resisquare.co.uk"', $env);
+        $this->assertStringContainsString("OTHER=1", $env);
+    }
+
     public function test_developer_help_page_is_not_public(): void
     {
         $this->get('/helper')->assertNotFound();

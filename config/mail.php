@@ -113,4 +113,11 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Where replies go when an email does not set its own reply address. Live: hello@resisquare.co.uk.
+    // Emails that do set one (a landlord's or agent's own address, or the enquirer's) keep only theirs.
+    'reply_to' => [
+        'address' => env('MAIL_REPLY_TO_ADDRESS'),
+        'name' => env('MAIL_REPLY_TO_NAME', env('MAIL_FROM_NAME', 'Example')),
+    ],
+
 ];

@@ -155,7 +155,7 @@ class CrmNotificationService
         $data['occurred_at'] = now()->toIso8601String();
         $account = Account::find($accountId);
         $data['brand_name'] = $context['brand_name'] ?? $account?->account_name ?? config('app.name');
-        $data['reply_to'] = $context['reply_to'] ?? $account?->billing_email ?? config('mail.from.address');
+        $data['reply_to'] = $context['reply_to'] ?? $account?->billing_email ?? (config('mail.reply_to.address') ?: config('mail.from.address'));
         $data['reply_name'] = $context['reply_name'] ?? $account?->account_name ?? config('mail.from.name');
         $data['currency'] = $account?->currency ?: 'GBP';
 

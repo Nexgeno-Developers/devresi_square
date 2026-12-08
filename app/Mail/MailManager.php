@@ -35,6 +35,9 @@ class MailManager  extends Mailable
 
         if (! empty($this->array['reply_to'])) {
             $mail->replyTo($this->array['reply_to'], $this->array['reply_name'] ?? null);
+            // Laravel adds the default reply address too; keep only this email's own.
+            $address = new \Symfony\Component\Mime\Address($this->array['reply_to'], (string) ($this->array['reply_name'] ?? ''));
+            $mail->withSymfonyMessage(fn (\Symfony\Component\Mime\Email $message) => $message->replyTo($address));
         }
 
         foreach (($this->array['attachments'] ?? []) as $attachment) {

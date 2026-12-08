@@ -61,6 +61,10 @@ class TeamLeadMail extends Mailable
             'Heard about us' => $submission->hear_about,
         ], fn ($value) => filled($value));
 
+        // Replies go to the visitor only, not also to the default reply address.
+        $visitor = new \Symfony\Component\Mime\Address($submission->email, $this->name());
+        $this->withSymfonyMessage(fn (\Symfony\Component\Mime\Email $message) => $message->replyTo($visitor));
+
         return $this->subject($this->heading().': '.$this->name())
             ->from(config('mail.from.address'), config('mail.from.name'))
             ->replyTo($submission->email, $this->name())

@@ -160,22 +160,41 @@ class FormController
         ]];
     }
 
-    /** Optional heads-up to the team (DEMO_NOTIFY_EMAIL). A mail problem never loses the enquiry. */
+    /**
+     * Heads-up to the team: DEMO_NOTIFY_EMAIL, copying DEMO_NOTIFY_CC. Sent straight away, not queued,
+     * so it does not wait for the queue worker. A mail problem never loses the enquiry.
+     */
     private function notifyTeam(FormSubmission $submission, string $kind): void
     {
-        $to = trim((string) config('prelaunch.demo_notify_email'));
-        if ($to === '') {
+        $to = self::addresses(config('prelaunch.demo_notify_email'));
+        if ($to === []) {
             return;
         }
 
         try {
-            Mail::to($to)->send(new TeamLeadMail($submission, $kind));
+            $mail = Mail::to($to);
+            $cc = array_values(array_diff(self::addresses(config('prelaunch.demo_notify_cc')), $to));
+            if ($cc !== []) {
+                $mail->cc($cc);
+            }
+            $mail->send(new TeamLeadMail($submission, $kind));
         } catch (\Throwable $exception) {
             Log::error('Team lead notification failed', [
                 'form_submission_id' => $submission->id,
                 'error' => $exception->getMessage(),
             ]);
         }
+    }
+
+    /** "a@x.com, b@x.com" -> valid, distinct, lower-case addresses. */
+    private static function addresses(mixed $value): array
+    {
+        return collect(explode(',', (string) $value))
+            ->map(fn (string $address) => mb_strtolower(trim($address)))
+            ->filter(fn (string $address) => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)
+            ->unique()
+            ->values()
+            ->all();
     }
 
 }

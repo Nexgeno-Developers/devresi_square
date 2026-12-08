@@ -103,18 +103,31 @@ class BusinessSettingsController
             return false;
         }
 
-        if(env('DEMO_MODE') != 'On'){
+        if (env('DEMO_MODE') != 'On') {
             $path = base_path('.env');
             if (file_exists($path)) {
-                $val = '"'.trim($val).'"';
-                if(is_numeric(strpos(file_get_contents($path), $type)) && strpos(file_get_contents($path), $type) >= 0){
-                    file_put_contents($path, str_replace(
-                        $type.'="'.env($type).'"', $type.'='.$val, file_get_contents($path)
-                    ));
+                $line = $type.'="'.addcslashes(trim((string) $val), '"\\').'"';
+                $contents = (string) file_get_contents($path);
+                $pattern = '/^'.preg_quote($type, '/').'=.*$/m';
+
+                if (preg_match($pattern, $contents)) {
+                    // Replace the first KEY= line whatever its quoting, and drop later duplicates,
+                    // which would otherwise win when .env is read.
+                    $seen = false;
+                    $contents = preg_replace_callback($pattern, function () use (&$seen, $line) {
+                        if ($seen) {
+                            return '';
+                        }
+                        $seen = true;
+
+                        return $line;
+                    }, $contents);
+                    $contents = preg_replace("/(\r?\n){3,}/", "\n\n", $contents);
+                } else {
+                    $contents = rtrim($contents)."\n".$line."\n";
                 }
-                else{
-                    file_put_contents($path, file_get_contents($path)."\r\n".$type.'='.$val);
-                }
+
+                file_put_contents($path, $contents);
             }
         }
         return true;
@@ -146,6 +159,9 @@ class BusinessSettingsController
                 $this->overWriteEnvFile('MAIL_MAILER', $request[$type]);
             }
         }
+
+        // A cached config would keep serving the old mail settings.
+        Artisan::call('config:clear');
 
         flash("Settings updated successfully")->success();
         return back();
