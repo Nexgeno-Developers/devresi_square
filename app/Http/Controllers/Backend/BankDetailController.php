@@ -66,6 +66,8 @@ class BankDetailController
     public function show($id)
     {
         $bankDetail = $this->bankDetailForCurrentAccount((int) $id);
+        // Reading full account numbers follows the same rule as changing them: your own, or the workspace team.
+        $this->ensureMayChangeBankDetailsFor((int) $bankDetail->user_id);
 
         $content = '
         <div class="container py-3">

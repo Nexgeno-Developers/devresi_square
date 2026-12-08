@@ -28,6 +28,13 @@ class StaffController extends Controller
         $this->middleware(['permission:view all staffs'])->only('index');
         $this->middleware(['permission:add staff'])->only('create');
         $this->middleware(['permission:edit staff'])->only('edit');
+        // Saving was unchecked, so any staff member could reset a colleague's login or raise their own access.
+        // Now it needs the matching permission, or the workspace owner or an admin.
+        $this->middleware(function ($request, $next) {
+            $this->ensureMayManageStaff($request->isMethod('post') ? 'add staff' : 'edit staff');
+
+            return $next($request);
+        })->only(['store', 'update']);
         $this->middleware(['permission:delete staff'])->only('destroy');
     }
 
@@ -429,5 +436,17 @@ class StaffController extends Controller
         private function canCustomizeStaffPermissions(): bool
     {
         return $this->saasLimitError('roles_permissions') === null;
+    }
+
+    private function ensureMayManageStaff(string $permission): void
+    {
+        $user = auth()->user();
+        $accountId = current_account_id();
+
+        abort_unless(
+            $user && ($user->can($permission)
+                || ($accountId && app(\App\Services\Saas\PortalAccessService::class)->isAccountOwnerOrAdmin($user, (int) $accountId))),
+            403
+        );
     }
 }

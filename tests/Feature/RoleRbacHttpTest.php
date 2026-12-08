@@ -62,7 +62,7 @@ class RoleRbacHttpTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($user)->withSession($session)
-            ->get(route('roles.destroy', $super->id))
+            ->delete(route('roles.destroy', $super->id))
             ->assertForbidden();
 
         $this->assertDatabaseHas('roles', [

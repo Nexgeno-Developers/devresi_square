@@ -1,7 +1,6 @@
 <?php
 // routes/backend.php
 
-use App\Http\Controllers\Backend\AccountsNoteApplicationController;
 use App\Models\Upload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -333,6 +332,7 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
         });
 
         // Designation
+        // DesignationController also requires a workspace owner or admin: designations carry permissions.
         Route::prefix('designations')->name('designations.')->middleware('not.portal')->controller(DesignationController::class)->group(function () {
             Route::get('/', 'index')->name('index');  // List all designations
             Route::get('/create', 'create')->name('create');  // Show create form
@@ -460,7 +460,7 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
         });
 
         // Offer
-        Route::prefix('offers')->name('offers.')->controller(OfferController::class)->group(function () {
+        Route::prefix('offers')->name('offers.')->middleware('not.portal')->controller(OfferController::class)->group(function () {
             Route::get('/', 'index')->name('index');  // List all offers
             Route::get('/create', 'create')->name('create');  // Show create form
             Route::post('/store', 'store')->name('store');  // Store new offer
@@ -470,8 +470,8 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
         });
 
         // don't change url its used in property-offer.js file
-        Route::post('offers/{id}/set-main-person', [OfferController::class, 'setMainPerson'])->name('offers.setMainPerson');
-        Route::post('offers/{id}/update-status', [OfferController::class, 'updateStatus'])->name('offers.updateStatus');
+        Route::post('offers/{id}/set-main-person', [OfferController::class, 'setMainPerson'])->middleware('not.portal')->name('offers.setMainPerson');
+        Route::post('offers/{id}/update-status', [OfferController::class, 'updateStatus'])->middleware('not.portal')->name('offers.updateStatus');
 
         Route::prefix('tenancy-sub-statuses')->name('tenancy_sub_statuses.')->controller(TenancySubStatusController::class)->group(function () {
             Route::get('/', 'index')->name('index');  // List all tenancy sub statuses
@@ -632,7 +632,7 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
             });
         });
 
-        Route::prefix('/work-orders')->group(function () {
+        Route::prefix('/work-orders')->middleware('not.portal')->group(function () {
             Route::controller(WorkOrderController::class)->group(function () {
                 Route::post('/store', 'store')->name('work_orders.store');  // Save new work order
                 Route::get('/get/{repairIssueId}', 'getWorkOrder')->name('work_orders.get');  // Get work order by repair issue id
@@ -641,7 +641,7 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
             });
         });
 
-        Route::prefix('/invoices')->group(function () {
+        Route::prefix('/invoices')->middleware('not.portal')->group(function () {
             Route::controller(InvoiceController::class)->group(function () {
                 Route::get('/', 'index')->name('invoices.index');
                 Route::post('/generate/{workOrderId}', 'createFromWorkOrder')->name('invoices.generate');
@@ -877,23 +877,9 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
                 'destroy' => 'transaction_categories.destroy',
             ]);
 
-        // Purchase invoices
-        Route::resource('purchase_invoices', PurchaseInvoiceController::class)->only(['index','create','store','show','edit','update']);
-
-        // Notes (credit/debit)
-        Route::controller(AccountsNoteApplicationController::class)->group(function () {
-            Route::post('credit-notes','storeCredit')->name('credit_notes.store');
-            Route::get('credit-notes/{creditNote}','showCredit')->name('credit_notes.show');
-
-            Route::post('debit-notes','storeDebit')->name('debit_notes.store');
-            Route::get('debit-notes/{debitNote}','showDebit')->name('debit_notes.show');
-                
-            // Apply note
-            Route::post('note-applications',[AccountsNoteApplicationController::class,'store'])->name('note_applications.store');
-        });
-
-        // Refunds route you already added earlier
-        Route::post('notes/refund',[AccountsNoteApplicationController::class,'store'])->name('notes.refund.store');
+        // The old purchase-invoice and credit/debit-note routes were removed: they loaded records by id
+        // without checking the account, and nothing linked to them. The accounting module (purchase/invoices,
+        // Super Admin only) replaces them.
 
     });
 
@@ -921,7 +907,8 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
         ->middleware(['current.account', 'account.status', 'not.portal']);
     Route::controller(RoleController::class)->middleware(['current.account', 'account.status', 'not.portal'])->group(function () {
         Route::get('/roles/edit/{id}', 'edit')->name('roles.edit');
-        Route::get('/roles/destroy/{id}', 'destroy')->name('roles.destroy');
+        // DELETE, not GET: a plain link or image could otherwise delete a role.
+        Route::delete('/roles/destroy/{id}', 'destroy')->name('roles.destroy');
 
         // Add Permissiom
         Route::post('/roles/add_permission', 'add_permission')->name('roles.permission');
@@ -931,7 +918,8 @@ Route::middleware(['auth', 'landlord.restricted'])->group(function () {
     Route::resource('staffs', StaffController::class)
         ->except(['show', 'destroy'])
         ->middleware(['current.account', 'account.status', 'not.portal']);
-    Route::get('/staffs/destroy/{id}', [StaffController::class, 'destroy'])
+    // DELETE, not GET: a plain link or image could otherwise delete a staff login.
+    Route::delete('/staffs/destroy/{id}', [StaffController::class, 'destroy'])
         ->middleware(['current.account', 'account.status', 'not.portal'])
         ->name('staffs.destroy');
 

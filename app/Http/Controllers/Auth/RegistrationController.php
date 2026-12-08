@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
@@ -149,6 +150,9 @@ class RegistrationController extends Controller
         $validator->after(function ($v) use ($request, &$selectedPlan) {
             if ($request->verify_via === 'phone' && empty(trim($request->phone ?? ''))) {
                 $v->errors()->add('phone', 'Phone number is required when verifying via phone.');
+            } elseif ($request->verify_via === 'phone' && ! $this->isUkMobile($this->normalizePhone((string) $request->phone))) {
+                // Text codes cost money per message: only UK mobiles, so the form can't be used to text the world.
+                $v->errors()->add('phone', 'We can only text codes to UK mobile numbers (starting 07). Choose email to verify instead.');
             }
 
             if (! $request->filled('plan_id')) {
@@ -560,6 +564,18 @@ class RegistrationController extends Controller
 
         $registration = Registration::findOrFail($regId);
 
+        // At most 3 new codes per sign-up every 15 minutes, whatever IP they come from.
+        $resendKey = 'register-resend:'.$registration->id;
+        if (RateLimiter::tooManyAttempts($resendKey, 3)) {
+            $msg = 'Too many new codes requested. Please wait a few minutes and try again.';
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 429);
+            }
+
+            return back()->withErrors(['otp' => $msg]);
+        }
+        RateLimiter::hit($resendKey, 15 * 60);
+
         $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $this->logDebugOtp($registration->email, $otp);
@@ -662,7 +678,23 @@ class RegistrationController extends Controller
         }
 
         $phone = $this->normalizePhone($registration->phone ?? '');
+        if (! $this->isUkMobile($phone)) {
+            throw new \RuntimeException('Sign-up codes are only texted to UK mobile numbers.');
+        }
+
+        // At most 5 texts to one number an hour, across every sign-up and IP.
+        $numberKey = 'register-sms:'.sha1($phone);
+        if (RateLimiter::tooManyAttempts($numberKey, 5)) {
+            throw new \RuntimeException('Too many codes have been texted to this number. Try again later.');
+        }
+        RateLimiter::hit($numberKey, 60 * 60);
+
         SmsUtility::phone_number_verification($phone, $otp);
+    }
+
+    private function isUkMobile(string $e164): bool
+    {
+        return preg_match('/^\+447\d{9}$/', $e164) === 1;
     }
 
     private function smsOtpProviderIsReady(): bool

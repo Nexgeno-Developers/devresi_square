@@ -118,7 +118,7 @@ class UserController
             'city' => 'required|string|max:55',
             // 'country' => 'required|string|max:55',
             'country_id' => 'nullable|exists:countries,id',
-            'profile_picture' => 'nullable|image|max:2048', // 2MB max
+            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048', // 2MB max; no SVG
             // 'category_id' => 'required|exists:users_categories,id',
             // 'role' => 'required|exists:roles,name',
         ];
@@ -172,8 +172,9 @@ class UserController
         // Handle file upload
         if ($request->hasFile('profile_picture')) {
             $file = $request->file('profile_picture');
-            $filename = uniqid().'.'.$file->getClientOriginalExtension();
-            $path = $file->storeAs('profile_pictures', $filename, 'public');
+            // Name the file from its detected type, never the uploaded extension: a fake image named .html
+            // would otherwise be served from public storage as a web page.
+            $path = $file->store('profile_pictures', 'public');
 
             // Delete old picture if exists
             if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
@@ -189,13 +190,13 @@ class UserController
             $user->update([
                 'title' => $validatedData['title'],
                 'first_name' => $validatedData['first_name'],
-                'middle_name' => $validatedData['middle_name'],
+                'middle_name' => $validatedData['middle_name'] ?? null,
                 'last_name' => $validatedData['last_name'],
                 'name' => $fullName,
                 'phone' => $validatedData['primary_phone'],
                 'email' => $validatedData['primary_email'],
                 'address_line_1' => $validatedData['address_line_1'],
-                'address_line_2' => $validatedData['address_line_2'],
+                'address_line_2' => $validatedData['address_line_2'] ?? null,
                 'postcode' => $validatedData['postcode'],
                 'city' => $validatedData['city'],
                 // 'country' => $validatedData['country'],

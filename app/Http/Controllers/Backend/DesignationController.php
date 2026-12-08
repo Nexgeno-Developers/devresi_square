@@ -16,6 +16,7 @@ class DesignationController
      */
     public function index()
     {
+        $this->ensureWorkspaceAdmin();
         $this->abortIfSaasLimitDenied('roles_permissions');
 
         $designations = Designation::withCount('permissions')
@@ -30,6 +31,7 @@ class DesignationController
      */
     public function create()
     {
+        $this->ensureWorkspaceAdmin();
         $this->abortIfSaasLimitDenied('roles_permissions');
 
         $permissions = Permission::orderBy('name')->get();
@@ -41,6 +43,7 @@ class DesignationController
      */
     public function store(Request $request)
     {
+        $this->ensureWorkspaceAdmin();
         $this->abortIfSaasLimitDenied('roles_permissions');
 
         $request->validate([
@@ -65,6 +68,7 @@ class DesignationController
      */
     public function show(string $id)
     {
+        $this->ensureWorkspaceAdmin();
         //
     }
 
@@ -73,6 +77,7 @@ class DesignationController
      */
     public function edit($id)
     {
+        $this->ensureWorkspaceAdmin();
         $this->abortIfSaasLimitDenied('roles_permissions');
 
         $designation = Designation::with('permissions')->findOrFail($id);
@@ -89,6 +94,7 @@ class DesignationController
      */
     public function update(Request $request, $id)
     {
+        $this->ensureWorkspaceAdmin();
         $this->abortIfSaasLimitDenied('roles_permissions');
 
         $request->validate([
@@ -112,6 +118,7 @@ class DesignationController
      */
     public function destroy($id)
     {
+        $this->ensureWorkspaceAdmin();
         $this->abortIfSaasLimitDenied('roles_permissions');
 
         $designation = Designation::findOrFail($id);
@@ -120,5 +127,21 @@ class DesignationController
         $designation->delete();
 
         return redirect()->route('admin.designations.index')->with('success', 'Designation deleted successfully.');
+    }
+
+    /**
+     * Designations hold permissions, so only the workspace owner or an admin (or a Super Admin) may
+     * see or change them. Otherwise any staff member could build a designation with every permission.
+     */
+    private function ensureWorkspaceAdmin(): void
+    {
+        $user = auth()->user();
+        $accountId = current_account_id();
+
+        abort_unless(
+            $user && ($user->isSuperAdmin()
+                || ($accountId && app(\App\Services\Saas\PortalAccessService::class)->isAccountOwnerOrAdmin($user, (int) $accountId))),
+            403
+        );
     }
 }

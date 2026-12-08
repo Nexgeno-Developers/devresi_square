@@ -105,7 +105,7 @@ Route::group(['middleware' => 'web'], function () {
     Route::middleware('prelaunch')->group(function () {
         Route::get('/password/forgot', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
         Route::post('/password/email', [PasswordResetController::class, 'sendResetLinkEmail'])->middleware('throttle:auth-mail')->name('password.email');
-        Route::get('/password/reset/form/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
+        Route::get('/password/reset/form/{token}', [PasswordResetController::class, 'showResetForm'])->middleware('throttle:20,1')->name('password.reset.form');
         Route::post('/password/reset/', [PasswordResetController::class, 'reset'])->middleware('throttle:login')->name('password.reset');
     });
     Route::get('/email/confirm/{token}', [EmailChangeController::class, 'confirm'])
@@ -227,13 +227,8 @@ Route::controller(AizUploadController::class)->middleware(['auth', 'current.acco
 // uploaded files
 // The old uploaded-files manager (its pages, a GET delete link and bulk delete) was never finished,
 // so it is not routed. Uploads and deletes go through /aiz-uploader (DELETE, CSRF-protected).
-Route::controller(AizUploadController::class)->middleware(['auth', 'current.account', 'account.status'])->group(function () {
-    Route::get('/all-file', 'all_file');
-});
+// The old GET /all-file wiped every upload on the platform from a plain link; it is removed.
 
-Route::get('/helper', function () {
-    return view('helper');
-});
 
 
 Route::get('/form/{type}', [FormController::class, 'show'])->name('form.show');

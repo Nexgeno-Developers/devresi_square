@@ -261,26 +261,6 @@ class AizUploadController
         // return $files;
     }
 
-    public function all_file()
-    {
-        abort_unless(auth()->user()?->hasRole('Super Admin'), 403);
-
-        $service = app(SecureUploadService::class);
-        $uploads = Upload::withTrashed()->get();
-        foreach ($uploads as $upload) {
-            try {
-                $service->delete((string) $upload->file_name);
-            } catch (\Exception $e) {
-                // Continue wiping records even if a blob is already gone.
-            }
-            $upload->forceDelete();
-        }
-
-        Upload::query()->truncate();
-
-        return back();
-    }
-
     //Download project attachment
     public function attachment_download($id)
     {

@@ -51,9 +51,13 @@
                         </a>
                         @endcan
                         @if($role->id != 1 && auth()->user()->can('delete staff role'))
-                        <a href="#" class="btn btn-outline-danger btn-sm rounded-circle confirm-delete" data-href="{{ route('roles.destroy', $role->id) }}" title="Delete">
-                            <i class="fas fa-trash"></i>
-                        </a>
+                        <form action="{{ route('roles.destroy', $role->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this role?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
                         @endif
                     </td>
                 </tr>

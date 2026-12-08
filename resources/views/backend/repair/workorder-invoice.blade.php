@@ -408,7 +408,7 @@
             // Add New Item Row
             $(document).on('click', '.add-workorder-item', function () {
                 let index = $('#workorder-items tr').length;
-                let taxOptions = `{!! $taxRates->map(fn($rate) => "<option value='$rate->id' data-rate='$rate->rate'>$rate->name</option>")->join('') !!}`;
+                let taxOptions = @json($taxRates->map(fn($rate) => '<option value="'.e($rate->id).'" data-rate="'.e($rate->rate).'">'.e($rate->name).'</option>')->join(''));
 
                 let newRow = `
                     <tr>

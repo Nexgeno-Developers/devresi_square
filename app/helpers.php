@@ -785,7 +785,7 @@ if (!function_exists('get_user_address_name_by_id')) {
             return 'N/A';
         }
 
-        return Cache::remember("useraddr_{$accountId}_{$userId}", 60, function () use ($userId) {
+        return Cache::remember("useraddr_safe_{$accountId}_{$userId}", 60, function () use ($userId) {
             $user = User::find($userId, [
                 'name', 'address_line_1', 'address_line_2', 'postcode', 'city', 'country', 'email', 'phone'
             ]);
@@ -804,11 +804,12 @@ if (!function_exists('get_user_address_name_by_id')) {
             ]);
 
             // If all address fields are empty, set a default message
-            $fullAddress = !empty($addressParts) ? implode(', ', $addressParts) : 'Address not available';
+            // Every value is user-entered and the result is printed with {!! !!}, so escape each one.
+            $fullAddress = !empty($addressParts) ? e(implode(', ', $addressParts)) : 'Address not available';
 
             // Handle empty email and phone separately
-            $email = !empty($user->email) ? "Email: {$user->email}" : '';
-            $phone = !empty($user->phone) ? "Phone: {$user->phone}" : '';
+            $email = !empty($user->email) ? 'Email: '.e($user->email) : '';
+            $phone = !empty($user->phone) ? 'Phone: '.e($user->phone) : '';
 
             // Ensure email or phone is displayed, otherwise show a default message
             $userInfo = trim($email . '<br>' . $phone);
@@ -817,7 +818,7 @@ if (!function_exists('get_user_address_name_by_id')) {
             }
 
             // Return formatted user details as a string
-            return "<strong>{$user->name}</strong><br>{$fullAddress}<br>{$userInfo}";
+            return '<strong>'.e($user->name).'</strong><br>'.$fullAddress.'<br>'.$userInfo;
         });
     }
 

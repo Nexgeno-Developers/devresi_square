@@ -108,10 +108,14 @@
                                     @endcan
 
                                     @can('delete staff')
-                                        <a href="#" class="btn btn-sm btn-outline-danger confirm-delete" data-href="{{ route('staffs.destroy', $staff->id) }}" title="Delete">
-                                            <i class="bi bi-trash3"></i>
-                                            <span>Delete</span>
-                                        </a>
+                                        <form action="{{ route('staffs.destroy', $staff->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this staff member? Their login is removed too.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash3"></i>
+                                                <span>Delete</span>
+                                            </button>
+                                        </form>
                                     @endcan
                                 </div>
                             </td>

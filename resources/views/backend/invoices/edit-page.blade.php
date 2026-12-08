@@ -196,7 +196,7 @@
 
         $(document).on('click', '#add-item', function () {
             let index = $('#invoice-items tr').length;
-            let taxOptions = `{!! $taxRates->map(fn($rate) => "<option value='$rate->rate' data-rate='{$rate->rate}' " . ($rate->rate == 0 ? 'selected' : '') . ">$rate->name</option>")->join('') !!}`;
+            let taxOptions = @json($taxRates->map(fn($rate) => '<option value="'.e($rate->rate).'" data-rate="'.e($rate->rate).'"'.($rate->rate == 0 ? ' selected' : '').'>'.e($rate->name).'</option>')->join(''));
 
             let newRow = `
                 <tr>
